@@ -1,0 +1,95 @@
+<MenuScreen>:
+    BoxLayout:
+        orientation: 'vertical'
+        Label:
+            text: "Crypto Watchlist"
+        Button:
+            text: "New Watchlist Entry"
+            on_press: app.root.current = 'new_entry'
+        Button:
+            text: "View Watchlist"
+            on_press: app.root.current = 'view_watchlist'
+        Button:
+            text: "Refresh Prices"
+            on_press: app.root.current = 'refresh_prices'
+
+<NewEntryScreen>:
+    BoxLayout:
+        orientation: 'vertical'
+        spacing: 10
+        padding: 20
+
+        TextInput:
+            id: name_input
+            hint_text: "Cryptocurrency Name"
+            size_hint_y: None
+            height: 40
+
+        TextInput:
+            id: symbol_input
+            hint_text: "Symbol (e.g. BTC)"
+            size_hint_y: None
+            height: 40
+
+        Label:
+            id: feedback_label
+            text: ""
+            color: 1, 0, 0, 1  # Red color for error messages
+            size_hint_y: None
+            height: 20
+            text_size: self.width, None
+            halign: 'center'
+            valign: 'middle'
+
+        Button:
+            text: "Add"
+            size_hint_y: None
+            height: 50
+            on_press: root.add_coin()
+
+        Button:
+            text: "Back"
+            size_hint_y: None
+            height: 50
+            on_press: app.root.current = 'menu'
+
+<ViewWatchlistScreen>:
+    BoxLayout:
+        orientation: 'vertical'
+        ScrollView:
+            Label:
+                id: watchlist_label
+                text: ""
+                size_hint_y: None
+                height: self.texture_size[1]
+                text_size: self.width, None
+        Button:
+            text: "Back"
+            on_press: app.root.current = 'menu'
+
+<RefreshPricesScreen>:
+    BoxLayout:
+        orientation: 'vertical'
+        spacing: 10
+        padding: 20
+
+        Label:
+            id: refresh_feedback
+            text: ""
+            color: 0, 0.5, 0, 1
+            size_hint_y: None
+            height: 20
+            halign: 'center'
+
+        Button:
+            text: "Refresh Now"
+            size_hint_y: None
+            height: 50
+            on_press: root.refresh_prices()
+
+        Button:
+            text: "Back"
+            size_hint_y: None
+            height: 50
+            on_press: app.root.current = 'menu'
+
