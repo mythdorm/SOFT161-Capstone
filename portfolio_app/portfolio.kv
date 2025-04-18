@@ -1,0 +1,281 @@
+#:import Factory kivy.factory.Factory
+<confirmPopup@Popup>
+    auto_dismiss:False
+    size_hint: 0.7, 0.2
+    title:"Coin Added"
+    Button:
+        text: "Your Coin was Added to the Database"
+        font_size:18
+        on_release:
+            root.dismiss()
+
+<confirmPopup2@Popup>
+    auto_dismiss:False
+    size_hint: 0.7, 0.2
+    title:"Entry Added"
+    Button:
+        text: "Your Entry was Added to your Portfolio"
+        font_size:18
+        on_release:
+            root.dismiss()
+
+<ErrorPopup2@Popup>
+    auto_dismiss:False
+    size_hint: 0.7, 0.2
+    title:"Error"
+    Button:
+        text: "Make sure all fields are filled"
+        font_size:18
+        on_release:
+            root.dismiss()
+
+<Error2Popup2@Popup>
+    auto_dismiss:False
+    size_hint: 0.7, 0.2
+    title:"Error"
+    Button:
+        text: "The Coin you are adding already exists"
+        font_size:18
+        on_release:
+            root.dismiss()
+
+
+
+
+
+ScreenManager:
+    Screen:
+        name:'Home'
+        BoxLayout:
+            orientation: 'vertical'
+            padding: 20
+            Label:
+                text: "PORTFOLIO APP"
+                size_hint: (1.0, 0.5)
+                font_size: 35
+                bold: True
+                canvas.before:
+                    Color:
+                        rgba: 0.45, 0.45, 0.45, 1
+                    Rectangle:
+                        size: self.size
+                        pos: self.pos
+            BoxLayout:
+                orientation: 'vertical'
+                padding: 20
+                Button:
+                    text: "New Cryptocurrency"
+                    font_size: 30
+                    on_press:
+                        root.transition.direction = 'left'
+                        root.current = 'New Crypto'
+                Button:
+                    text: "New Portfolio Entry"
+                    font_size: 30
+                    on_press:
+                        root.transition.direction = 'left'
+                        root.current = 'New portfolio'
+                Button:
+                    text: "Check Portfolio Value"
+                    font_size: 30
+                    on_press:
+                        root.transition.direction = 'left'
+                        root.current = 'portfolio value'
+                        app.get_portfolio_value()
+
+    Screen:
+        name: 'New Crypto'
+        BoxLayout:
+            orientation: 'vertical'
+            padding: 20
+            size_hint_y: .9
+            Label:
+                text: "New Cryptocurrency"
+                size_hint: (1.0, 0.125)
+                font_size: 35
+                bold: True
+                canvas.before:
+                    Color:
+                        rgba: 0.45, 0.45, 0.45, 1
+                    Rectangle:
+                        size: self.size
+                        pos: self.pos
+            BoxLayout:
+                orientation: 'vertical'
+                padding: 20
+                Label:
+                    text:'Crypto Name'
+                    size_hint:(.25,.3)
+                    font_size: 25
+                TextInput:
+                    id: "input_crypto"
+                    font_size: 25
+                    multiline: False
+                    padding: 10
+                    size_hint: (.75,.3)
+                    size_hint:
+                Label:
+                    padding: 20
+                    font_size: 25
+                    text:'Crypto Label'
+                    size_hint:(.25,.3)
+                TextInput:
+                    padding: 10
+                    font_size: 25
+                    multiline: False
+                    size_hint: (.5,.3)
+                Label:
+                    font_size: 25
+                    text:'Crypto Price'
+                    size_hint:(.25,.3)
+                Spinner:
+                    font_size: 20
+                    text:"Price"
+                    size_hint: (.35,.25)
+                    values:'400','500','600'
+            BoxLayout:
+                orientation: 'vertical'
+                padding: 20
+                size_hint:(1,.25)
+                BoxLayout:
+                    orientation: "horizontal"
+                    Button:
+                        text: 'Back'
+                        on_press:
+                            root.transition.direction = 'right'
+                            root.current = 'Home'
+                    Button:
+                        text: 'ADD COIN'
+                        disabled: False
+                        on_release:
+                            Factory.confirmPopup().open()
+
+
+    Screen:
+        name: 'New portfolio'
+        BoxLayout:
+            orientation: 'vertical'
+            padding: 20
+            Label:
+                text: 'New Portfolio'
+                size_hint: (1.0, 0.125)
+                font_size: 35
+                bold: True
+                canvas.before:
+                    Color:
+                        rgba: 0.45, 0.45, 0.45, 1
+                    Rectangle:
+                        size: self.size
+                        pos: self.pos
+            BoxLayout:
+                orientation: 'vertical'
+                padding: 20
+                size_hint_y: 0.75
+                Label:
+                    font_size: 25
+                    text:'Cryptocurrency'
+                    size_hint:(.25,.3)
+                Spinner:
+                    font_size: 20
+                    text:"Coin"
+                    size_hint: (.35,.15)
+                    values:'CRY','PAT','STAR'
+                Label:
+                    font_size: 25
+                    text:'Buying Amount'
+                    size_hint:(.25,.3)
+                TextInput:
+                    padding: 10
+                    size_hint: (.5,.2)
+                    multiline: False
+                    input_filter:"int"
+                    font_size:25
+                Label:
+                    font_size: 25
+                    text:''
+                    size_hint:(.2,.1)
+                BoxLayout:
+                    padding: 10
+                    orientation:"horizontal"
+                    size_hint: (.75,.25)
+                    canvas.before:
+                        Color:
+                            rgba: 0.45, 0.45, 0.45, 1
+                        Rectangle:
+                            size: self.size
+                            pos: self.pos
+                    Label:
+                        text:"Date"
+                        font_size: 25
+                    Spinner:
+                        font_size: 20
+                        text:"Day"
+                        values:'1','2','3','4','5','6','7','8','9','10', '11','12','13','14','15','16','17','18','19','20','21','22','23','24','25','26','27','28','29','30','31'
+                    Spinner:
+                        font_size: 20
+                        text:"Month"
+                        values:'1','2','3','4','5','6','7','8','9','10', '11','12'
+                    Spinner:
+                        font_size: 20
+                        text:"Year"
+                        values:'2020','2021','2022','2023','2024','2025'
+
+            BoxLayout:
+                orientation: 'horizontal'
+                padding: 25
+                size_hint: (.75,.25)
+                Button:
+                    size_hint: (1,.5)
+                    text: 'Back'
+                    on_press:
+                        root.transition.direction = 'right'
+                        root.current = 'Home'
+                Button:
+                    size_hint: (1,.5)
+                    text: 'CREATE ENTRY'
+                    on_release:
+                        Factory.confirmPopup2().open()
+    Screen:
+        name: 'portfolio value'
+        BoxLayout:
+            orientation: 'vertical'
+            padding: 20
+            font_size: 35
+            Label:
+                text: 'Portfolio Value'
+                size_hint: (1.0, 0.125)
+                font_size: 35
+                bold: True
+                canvas.before:
+                    Color:
+                        rgba: 0.45, 0.45, 0.45, 1
+                    Rectangle:
+                        size: self.size
+                        pos: self.pos
+            BoxLayout:
+                orientation: 'vertical'
+                canvas.before:
+                    Color:
+                        rgba: 0.45, 0.45, 0.45, 1
+                    Rectangle:
+                        size: self.size
+                        pos: self.pos
+                Label:
+                    text: app.Portfolio
+                    font_size: 25
+                    line_height: 1.5
+                    valign: 'middle'
+
+
+            BoxLayout:
+                orientation: 'vertical'
+                padding: 20
+                size_hint: (.5,0.2)
+
+                Button:
+                    text: 'Back'
+
+
+                    on_press:
+                        root.transition.direction = 'right'
+                        root.current = 'Home'
