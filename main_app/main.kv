@@ -1,0 +1,37 @@
+ScreenManager:
+    Screen:
+        name: "login"
+        BoxLayout:
+            orientation: "vertical"
+            Label:
+                text: "User Login"
+            Spinner:
+                id: choose_existing
+                text: "Choose Existing Account"
+            Label:
+                text: "Create New Account"
+            TextInput:
+                hint_text: "Username"
+            Button:
+                text: "Continue"
+                on_press: app.login()
+    Screen:
+        name: "main_navigation"
+        BoxLayout:
+            orientation: "vertical"
+            Label:
+                text: "Navigation"
+            Button:
+                text: "Portfolio"
+                on_press: app.select_portfolio()
+            Button:
+                text: "Watchlist"
+                on_press: app.select_watchlist()
+            Button:
+                text: "Switch User"
+                on_press: app.switch_user()
+            Button:
+                text: "About/Help"
+                on_press: app.select_help()
+    Screen:
+        name: "about_screen"
