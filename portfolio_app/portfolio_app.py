@@ -22,15 +22,39 @@ class PortfolioApp(App):
         inspector.create_inspector(Window, self)  # For inspection (press control-e to toggle).
 
     def get_portfolio_value(self):
+        snapshot = ""
         if self.currentSize < len(self.elon):
             i = 0
             while i < len(self.elon):
-                self.Portfolio += f"{self.symbol[i]}        "
-                self.Portfolio += f"{self.price[i] * self.quantity[i]}   ("
-                self.Portfolio += f"{(((self.price[i] - self.lastPrice[i] ) / self.lastPrice[i] )*100 ):.1f} %)\n"
+                snapshot += f"{self.symbol[i]}        "
+                snapshot += f"{self.price[i] * self.quantity[i]}   ("
+                snapshot += f"{(((self.price[i] - self.lastPrice[i] ) / self.lastPrice[i] )*100 ):.1f} %)\n"
                 i += 1
             self.currentSize = len(self.elon)
+            print(snapshot)
+            self.Portfolio = snapshot
 
+    def print_input(self):
+        valid = True
+        crypto = self.root.ids.name_input.text
+        crypto_symbol = self.root.ids.symbol_input.text
+        crypto_cost = self.root.ids.price_spin.text
+
+        if crypto in self.elon:
+            print(f"{crypto} already added ")
+        else:
+            print(f"{crypto}, {crypto_symbol}, {crypto_cost}")
+            self.elon.append(crypto)
+            self.price.append(int(crypto_cost))
+            self.lastPrice.append(100)
+            self.quantity.append(1)
+            self.symbol.append(crypto_symbol.upper())
+
+        pass
+    def set_cap(self):
+        name = self.root.ids.input.text
+        if len(name) > 3:
+            self.root.ids.input.text = name
 
 def main():
     try:

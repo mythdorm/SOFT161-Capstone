@@ -108,7 +108,7 @@ ScreenManager:
                     size_hint:(.25,.3)
                     font_size: 25
                 TextInput:
-                    id: "input_crypto"
+                    id: name_input
                     font_size: 25
                     multiline: False
                     padding: 10
@@ -120,6 +120,7 @@ ScreenManager:
                     text:'Crypto Label'
                     size_hint:(.25,.3)
                 TextInput:
+                    id: symbol_input
                     padding: 10
                     font_size: 25
                     multiline: False
@@ -129,6 +130,7 @@ ScreenManager:
                     text:'Crypto Price'
                     size_hint:(.25,.3)
                 Spinner:
+                    id: price_spin
                     font_size: 20
                     text:"Price"
                     size_hint: (.35,.25)
@@ -147,6 +149,8 @@ ScreenManager:
                     Button:
                         text: 'ADD COIN'
                         disabled: False
+                        on_press:
+                            app.print_input()
                         on_release:
                             Factory.confirmPopup().open()
 
