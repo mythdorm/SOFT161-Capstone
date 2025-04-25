@@ -3,6 +3,9 @@ from sys import stderr
 from kivy.app import App
 from kivy.modules import inspector  # For inspection
 from kivy.core.window import Window  # For inspection
+from kivy.uix.button import Button
+from kivy.uix.label import Label
+from kivy.uix.popup import Popup
 from kivy.uix.textinput import TextInput
 from kivy.properties import NumericProperty, ListProperty, StringProperty
 from sqlalchemy.exc import SQLAlchemyError
@@ -40,15 +43,24 @@ class PortfolioApp(App):
         crypto_symbol = self.root.ids.symbol_input.text
         crypto_cost = self.root.ids.price_spin.text
 
+
         if crypto in self.elon:
             print(f"{crypto} already added ")
+            popup = Popup(title=f'{crypto} already added', content=Label(text=f"{crypto} was already added to your database "),
+                          size_hint=(0.7, 0.2))
+            popup.open()
         else:
+
             print(f"{crypto}, {crypto_symbol}, {crypto_cost}")
             self.elon.append(crypto)
             self.price.append(int(crypto_cost))
             self.lastPrice.append(100)
             self.quantity.append(1)
             self.symbol.append(crypto_symbol.upper())
+            popup = Popup(title=f'{crypto} added',
+                          content=Label(text=f"{crypto} was added to your database "),
+                          size_hint=(0.7, 0.2))
+            popup.open()
 
         pass
     def set_cap(self):
