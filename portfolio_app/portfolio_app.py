@@ -9,11 +9,13 @@ from kivy.uix.popup import Popup
 from kivy.uix.textinput import TextInput
 from kivy.properties import NumericProperty, ListProperty, StringProperty
 from sqlalchemy.exc import SQLAlchemyError
+from sqlalchemy.util import symbol
+
 Window.size = (400, 700)
 
 class PortfolioApp(App):
     item = NumericProperty(2)
-    elon = ListProperty(["Crypt0","Crypt1","Crypt2"])
+    user_crypto = ListProperty(["Crypt0", "Crypt1", "Crypt2"])
     symbol = ListProperty(["CRY","PAT","STAR"])
     price = ListProperty([50,40,400])
     quantity = ListProperty([5,2,3])
@@ -26,41 +28,55 @@ class PortfolioApp(App):
 
     def get_portfolio_value(self):
         snapshot = ""
-        if self.currentSize < len(self.elon):
+        if self.currentSize < len(self.user_crypto):
             i = 0
-            while i < len(self.elon):
-                snapshot += f"{self.symbol[i]}        "
+            while i < len(self.user_crypto):
+                snapshot += f"{self.symbol[i].upper()}        "
                 snapshot += f"{self.price[i] * self.quantity[i]}   ("
                 snapshot += f"{(((self.price[i] - self.lastPrice[i] ) / self.lastPrice[i] )*100 ):.1f} %)\n"
                 i += 1
-            self.currentSize = len(self.elon)
+            self.currentSize = len(self.user_crypto)
             print(snapshot)
             self.Portfolio = snapshot
+    def delete_entry(self):
+        pass
 
-    def print_input(self):
+    def add_crypto(self):
         valid = True
         crypto = self.root.ids.name_input.text
-        crypto_symbol = self.root.ids.symbol_input.text
+        crypto_symbol = self.root.ids.symbol_input.text.upper()
         crypto_cost = self.root.ids.price_spin.text
 
 
-        if crypto in self.elon:
+        if crypto in self.user_crypto:
             print(f"{crypto} already added ")
-            popup = Popup(title=f'{crypto} already added', content=Label(text=f"{crypto} was already added to your database "),
+            popup = Popup(title=f'{crypto} already added', content=Label(text=f"{crypto} was already in to your database! "),
+                          size_hint=(0.7, 0.2))
+            print(self.symbol)
+            print(crypto_symbol)
+            popup.open()
+        elif crypto_symbol in self.symbol:
+            print(f"{crypto} already added ")
+            popup = Popup(title=f'{crypto} already added',
+                          content=Label(text=f"{crypto} was already in your database\n(Shares same symbol as! \"{crypto_symbol}\") "),
                           size_hint=(0.7, 0.2))
             popup.open()
+            print(self.symbol)
+            print(crypto_symbol)
         else:
 
             print(f"{crypto}, {crypto_symbol}, {crypto_cost}")
-            self.elon.append(crypto)
+            self.user_crypto.append(crypto)
             self.price.append(int(crypto_cost))
             self.lastPrice.append(100)
             self.quantity.append(1)
             self.symbol.append(crypto_symbol.upper())
-            popup = Popup(title=f'{crypto} added',
+            popup = Popup(title=f'{crypto} added successfully',
                           content=Label(text=f"{crypto} was added to your database "),
                           size_hint=(0.7, 0.2))
             popup.open()
+            print(self.symbol)
+            print(crypto_symbol)
 
         pass
     def set_cap(self):
