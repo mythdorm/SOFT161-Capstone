@@ -73,10 +73,19 @@ class PortfolioApp(App):
             self.currentSize = len(self.user_crypto)
 
             print(self.symbol)
-
+            popup = Popup(title=f'{symbol_input} Deleted',
+                          content=Label(
+                              text=f"{symbol_input} was removed from your portfolio "),
+                          size_hint=(0.7, 0.2))
+            popup.open()
 
             print("Yup")
         else:
+            popup = Popup(title=f'{symbol_input} not found',
+                          content=Label(
+                              text=f"{symbol_input} was not in your portfolio\n Make sure to use the correct symbol. "),
+                          size_hint=(0.7, 0.2))
+            popup.open()
             print("nope")
             print(self.symbol)
 
