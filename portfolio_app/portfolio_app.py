@@ -17,9 +17,12 @@ class PortfolioApp(App):
     item = NumericProperty(2)
     user_crypto = ListProperty(["Crypt0", "Crypt1", "Crypt2"])
     symbol = ListProperty(["CRY","PAT","STAR"])
-    price = ListProperty([50,40,400])
-    quantity = ListProperty([5,2,3])
-    lastPrice = ListProperty([30,50,400])
+    price = ListProperty([100,200,300])
+    quantity = ListProperty()
+    lastPrice = ListProperty([50,230,300])
+
+
+    user_crypto_entry = ListProperty()
     Portfolio = StringProperty("")
     Portfolio_symbols = StringProperty("")
     currentSize = 0
@@ -30,31 +33,41 @@ class PortfolioApp(App):
     def get_portfolio_value(self):
         snapshot = ""
         symbol_snapshot = ""
-        if self.currentSize != len(self.user_crypto):
+        print(len(self.user_crypto_entry))
+        if self.currentSize != len(self.user_crypto_entry):
             i = 0
-            while i < len(self.user_crypto):
-                snapshot += f"{self.symbol[i].upper()}        "
-                snapshot += f"{self.price[i] * self.quantity[i]}   ("
-                snapshot += f"{(((self.price[i] - self.lastPrice[i] ) / self.lastPrice[i] )*100 ):.1f} %)\n"
-                symbol_snapshot += f"- {self.symbol[i]} -"
+            while i < len(self.user_crypto_entry):
+                amount = self.get_entry_amount(self.user_crypto_entry[i])
+                last_price =self.get_entry_last_price(self.user_crypto_entry[i])
+                snapshot += f"{self.user_crypto_entry[i].upper()}        "
+                snapshot += f"{amount * self.quantity[i]}   ("
+                snapshot += f"{(((amount - last_price ) / last_price)*100 ):.1f} %)\n"
+                symbol_snapshot += f"- {self.user_crypto_entry[i]} -"
                 i += 1
 
-            self.currentSize = len(self.user_crypto)
+            self.currentSize = len(self.user_crypto_entry)
             print(snapshot)
             print(self.Portfolio_symbols)
             self.Portfolio = snapshot
             self.Portfolio_symbols = symbol_snapshot
 
+    def get_entry_amount(self, target_symbol):
+        price_index = self.symbol.index(target_symbol)
+        value = self.price[price_index]
+        print(value)
+        return value
+    def get_entry_last_price(self, param):
+        price_index = self.symbol.index(param)
+        value = self.lastPrice[price_index]
+        return value
 
     def delete_entry(self):
         symbol_input = self.root.ids.delete_input.text.upper()
-        if symbol_input in self.symbol:
-            delete_index = self.symbol.index(symbol_input)
+        if symbol_input in self.user_crypto_entry:
+            delete_index = self.user_crypto_entry.index(symbol_input)
             print(delete_index)
-            del self.symbol[delete_index]
-            del self.user_crypto[delete_index]
-            del self.price[delete_index]
-            del self.lastPrice[delete_index]
+            del self.user_crypto_entry[delete_index]
+            del self.quantity[delete_index]
 
             self.get_portfolio_value()
             self.currentSize = len(self.user_crypto)
@@ -72,7 +85,7 @@ class PortfolioApp(App):
     def add_crypto(self):
         crypto = self.root.ids.name_input.text
         crypto_symbol = self.root.ids.symbol_input.text.upper()
-        crypto_cost = self.root.ids.price_spin.text
+        crypto_cost = int(self.root.ids.price_spin.text)
 
 
         if crypto in self.user_crypto:
@@ -95,9 +108,8 @@ class PortfolioApp(App):
 
             print(f"{crypto}, {crypto_symbol}, {crypto_cost}")
             self.user_crypto.append(crypto)
-            self.price.append(int(crypto_cost))
-            self.lastPrice.append(100)
-            self.quantity.append(1)
+            self.price.append(crypto_cost)
+            self.lastPrice.append(crypto_cost)
             self.symbol.append(crypto_symbol.upper())
             popup = Popup(title=f'{crypto} added successfully',
                           content=Label(text=f"{crypto} was added to your database "),
@@ -107,10 +119,30 @@ class PortfolioApp(App):
             print(crypto_symbol)
 
         pass
-    def set_cap(self):
-        name = self.root.ids.input.text
-        if len(name) > 3:
-            self.root.ids.input.text = name
+    def add_crypto_entry(self):
+        crypto_quantity = self.root.ids.input_quantity.text
+        crypto_symbol = self.root.ids.spinner_symbol.text.upper()
+
+        if crypto_symbol in self.user_crypto_entry:
+            print(f"{crypto_symbol} already added ")
+            popup = Popup(title=f'{crypto_symbol} already added',
+                          content=Label(text=f"{crypto_symbol} was already in your portfolio! "),
+                          size_hint=(0.7, 0.2))
+            print(self.symbol)
+            print(crypto_symbol)
+            popup.open()
+        else:
+            popup = Popup(title=f'{crypto_symbol} wadded',
+                          content=Label(text=f"{crypto_symbol} was to your Portfolio :)"),
+                          size_hint=(0.7, 0.2))
+            popup.open()
+            self.quantity.append(int(crypto_quantity))
+            self.user_crypto_entry.append(crypto_symbol)
+
+        pass
+
+
+
 
 def main():
     try:

@@ -160,7 +160,7 @@ ScreenManager:
             orientation: 'vertical'
             padding: 20
             Label:
-                text: 'New Portfolio'
+                text: 'New Portfolio Entry'
                 size_hint: (1.0, 0.125)
                 font_size: 35
                 bold: True
@@ -176,18 +176,20 @@ ScreenManager:
                 size_hint_y: 0.75
                 Label:
                     font_size: 25
-                    text:'Cryptocurrency'
+                    text:'Crypto Symbol'
                     size_hint:(.25,.3)
                 Spinner:
+                    id: spinner_symbol
                     font_size: 20
                     text:"Coin"
                     size_hint: (.35,.15)
-                    values:'CRY','PAT','STAR'
+                    values: app.symbol
                 Label:
                     font_size: 25
-                    text:'Buying Amount'
+                    text:'Quantity'
                     size_hint:(.25,.3)
                 TextInput:
+                    id: input_quantity
                     padding: 10
                     size_hint: (.5,.2)
                     multiline: False
@@ -236,8 +238,8 @@ ScreenManager:
                 Button:
                     size_hint: (1,.5)
                     text: 'CREATE ENTRY'
-                    on_release:
-                        Factory.confirmPopup2().open()
+                    on_press:
+                        app.add_crypto_entry()
     Screen:
         name: 'portfolio value'
         BoxLayout:
