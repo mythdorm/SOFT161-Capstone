@@ -273,12 +273,49 @@ ScreenManager:
             BoxLayout:
                 orientation: 'vertical'
                 padding: 20
-                size_hint: (.5,0.2)
+                size_hint: (1,0.2)
+                BoxLayout:
+                    orientation: 'horizontal'
 
-                Button:
+
+                    Button:
+                        text: 'Back'
+                        size_hint_x:.5
+                        on_press:
+                            root.transition.direction = 'right'
+                            root.current = 'Home'
+                    Button:
+                        text: 'Delete Entry'
+                        size_hint_x:.5
+                        on_press:
+                            root.transition.direction = 'left'
+                            root.current = 'entry_delete'
+
+    Screen:
+        name: "entry_delete"
+        BoxLayout:
+            orientation: 'vertical'
+            Label:
+                text: app.Portfolio_symbols
+            Label:
+                text: "Type the symbol of the Crypto currency you want to remove\n from portfolio"
+            TextInput:
+                id: delete_input
+            BoxLayout:
+                orientation: 'horizontal'
+
+
+                Button
                     text: 'Back'
-
-
+                    size_hint_x:.5
                     on_press:
                         root.transition.direction = 'right'
-                        root.current = 'Home'
+                        root.current = 'portfolio value'
+                Button:
+                    text: 'Delete Entry'
+                    size_hint_x:.5
+                    on_press:
+                        app.delete_entry()
+
+
+

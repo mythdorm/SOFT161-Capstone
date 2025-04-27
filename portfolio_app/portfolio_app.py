@@ -21,6 +21,7 @@ class PortfolioApp(App):
     quantity = ListProperty([5,2,3])
     lastPrice = ListProperty([30,50,400])
     Portfolio = StringProperty("")
+    Portfolio_symbols = StringProperty("")
     currentSize = 0
 
     def build(self):
@@ -28,21 +29,47 @@ class PortfolioApp(App):
 
     def get_portfolio_value(self):
         snapshot = ""
-        if self.currentSize < len(self.user_crypto):
+        symbol_snapshot = ""
+        if self.currentSize != len(self.user_crypto):
             i = 0
             while i < len(self.user_crypto):
                 snapshot += f"{self.symbol[i].upper()}        "
                 snapshot += f"{self.price[i] * self.quantity[i]}   ("
                 snapshot += f"{(((self.price[i] - self.lastPrice[i] ) / self.lastPrice[i] )*100 ):.1f} %)\n"
+                symbol_snapshot += f"- {self.symbol[i]} -"
                 i += 1
+
             self.currentSize = len(self.user_crypto)
             print(snapshot)
+            print(self.Portfolio_symbols)
             self.Portfolio = snapshot
+            self.Portfolio_symbols = symbol_snapshot
+
+
     def delete_entry(self):
+        symbol_input = self.root.ids.delete_input.text.upper()
+        if symbol_input in self.symbol:
+            delete_index = self.symbol.index(symbol_input)
+            print(delete_index)
+            del self.symbol[delete_index]
+            del self.user_crypto[delete_index]
+            del self.price[delete_index]
+            del self.lastPrice[delete_index]
+
+            self.get_portfolio_value()
+            self.currentSize = len(self.user_crypto)
+
+            print(self.symbol)
+
+
+            print("Yup")
+        else:
+            print("nope")
+            print(self.symbol)
+
         pass
 
     def add_crypto(self):
-        valid = True
         crypto = self.root.ids.name_input.text
         crypto_symbol = self.root.ids.symbol_input.text.upper()
         crypto_cost = self.root.ids.price_spin.text
@@ -55,6 +82,7 @@ class PortfolioApp(App):
             print(self.symbol)
             print(crypto_symbol)
             popup.open()
+
         elif crypto_symbol in self.symbol:
             print(f"{crypto} already added ")
             popup = Popup(title=f'{crypto} already added',
