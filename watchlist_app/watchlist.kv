@@ -1,16 +1,38 @@
 <MenuScreen>:
     BoxLayout:
         orientation: 'vertical'
+        padding: 20
+        spacing: 10
+
         Label:
             text: "Crypto Watchlist"
+            font_size: '24sp'
+            size_hint_y: None
+            height: 50
+
+        Label:
+            id: summary_label
+            text: "Loading summary..."
+            font_size: '16sp'
+            size_hint_y: None
+            height: 30
+
         Button:
             text: "New Watchlist Entry"
+            size_hint_y: None
+            height: 50
             on_press: app.root.current = 'new_entry'
+
         Button:
             text: "View Watchlist"
+            size_hint_y: None
+            height: 50
             on_press: app.root.current = 'view_watchlist'
+
         Button:
             text: "Refresh Prices"
+            size_hint_y: None
+            height: 50
             on_press: app.root.current = 'refresh_prices'
 
 <NewEntryScreen>:
@@ -31,10 +53,17 @@
             size_hint_y: None
             height: 40
 
+        TextInput:
+            id: target_input
+            hint_text: "Target Price (optional)"
+            input_filter: 'float'
+            size_hint_y: None
+            height: 40
+
         Label:
             id: feedback_label
             text: ""
-            color: 1, 0, 0, 1  # Red color for error messages
+            color: 1, 0, 0, 1  # Red color for errors
             size_hint_y: None
             height: 20
             text_size: self.width, None
@@ -52,20 +81,34 @@
             size_hint_y: None
             height: 50
             on_press: app.root.current = 'menu'
-
 <ViewWatchlistScreen>:
     BoxLayout:
         orientation: 'vertical'
+        spacing: 10
+        padding: 10
+
         ScrollView:
-            Label:
-                id: watchlist_label
-                text: ""
+            id: scroll
+            do_scroll_x: False
+            do_scroll_y: True
+
+            BoxLayout:
+                id: watchlist_layout
+                orientation: 'vertical'
                 size_hint_y: None
-                height: self.texture_size[1]
-                text_size: self.width, None
-        Button:
-            text: "Back"
-            on_press: app.root.current = 'menu'
+                height: self.minimum_height
+                spacing: 10
+
+        BoxLayout:
+            size_hint_y: None
+            height: 50
+            spacing: 10
+
+            Button:
+                text: "Back"
+                on_press: app.root.current = 'menu'
+
+
 
 <RefreshPricesScreen>:
     BoxLayout:
@@ -92,4 +135,3 @@
             size_hint_y: None
             height: 50
             on_press: app.root.current = 'menu'
-
