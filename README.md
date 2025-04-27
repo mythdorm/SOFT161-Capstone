@@ -15,7 +15,11 @@ The main app is the first app the usr will interact with and will sign in or cre
 The Portfolio Tracker app is where the user can input an existing crypto currency and add the amount of what their investing as a protfolio entry. after they can view their portfolio ans see if the value of their investment has increased or decreased
 
 ## Crypto Watchlist
-TBD
+The Crypto Watchlist allows users to:
+Track selected cryptocurrencies.
+Set price alerts (target prices).
+See live updates if a cryptocurrency reaches a target price.
+Organize and refresh their watchlist manually.
 
 ## Project Status
 
