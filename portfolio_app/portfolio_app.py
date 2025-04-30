@@ -9,9 +9,17 @@ from kivy.uix.popup import Popup
 from kivy.uix.textinput import TextInput
 from kivy.properties import NumericProperty, ListProperty, StringProperty
 from sqlalchemy.exc import SQLAlchemyError
+from pycoingecko import CoinGeckoAPI
 from sqlalchemy.util import symbol
 
 Window.size = (400, 700)
+
+coin_gecko_api = CoinGeckoAPI()
+
+#prices = coin_gecko_api.get_price(ids='bitcoin,ethereum', vs_currencies='usd')
+
+
+#print(prices)
 
 class PortfolioApp(App):
     item = NumericProperty(2)
@@ -22,9 +30,11 @@ class PortfolioApp(App):
     lastPrice = ListProperty([50,230,300])
 
 
-    user_crypto_entry = ListProperty()
+    user_portfolio_entry = ListProperty()
     Portfolio = StringProperty("")
     Portfolio_symbols = StringProperty("")
+    user_crypto_entry = StringProperty("")
+
     currentSize = 0
 
     def build(self):
@@ -33,19 +43,19 @@ class PortfolioApp(App):
     def get_portfolio_value(self):
         snapshot = ""
         symbol_snapshot = ""
-        print(len(self.user_crypto_entry))
-        if self.currentSize != len(self.user_crypto_entry):
+        print(len(self.user_portfolio_entry))
+        if self.currentSize != len(self.user_portfolio_entry):
             i = 0
-            while i < len(self.user_crypto_entry):
-                amount = self.get_entry_amount(self.user_crypto_entry[i])
-                last_price =self.get_entry_last_price(self.user_crypto_entry[i])
-                snapshot += f"{self.user_crypto_entry[i].upper()}        "
+            while i < len(self.user_portfolio_entry):
+                amount = self.get_entry_amount(self.user_portfolio_entry[i])
+                last_price =self.get_entry_last_price(self.user_portfolio_entry[i])
+                snapshot += f"{self.user_portfolio_entry[i].upper()}        "
                 snapshot += f"{amount * self.quantity[i]}   ("
                 snapshot += f"{(((amount - last_price ) / last_price)*100 ):.1f} %)\n"
-                symbol_snapshot += f"- {self.user_crypto_entry[i]} -"
+                symbol_snapshot += f"- {self.user_portfolio_entry[i]} -"
                 i += 1
 
-            self.currentSize = len(self.user_crypto_entry)
+            self.currentSize = len(self.user_portfolio_entry)
             print(snapshot)
             print(self.Portfolio_symbols)
             self.Portfolio = snapshot
@@ -56,6 +66,7 @@ class PortfolioApp(App):
         value = self.price[price_index]
         print(value)
         return value
+
     def get_entry_last_price(self, param):
         price_index = self.symbol.index(param)
         value = self.lastPrice[price_index]
@@ -63,10 +74,10 @@ class PortfolioApp(App):
 
     def delete_entry(self):
         symbol_input = self.root.ids.delete_input.text.upper()
-        if symbol_input in self.user_crypto_entry:
-            delete_index = self.user_crypto_entry.index(symbol_input)
+        if symbol_input in self.user_portfolio_entry:
+            delete_index = self.user_portfolio_entry.index(symbol_input)
             print(delete_index)
-            del self.user_crypto_entry[delete_index]
+            del self.user_portfolio_entry[delete_index]
             del self.quantity[delete_index]
 
             self.get_portfolio_value()
@@ -126,13 +137,15 @@ class PortfolioApp(App):
             popup.open()
             print(self.symbol)
             print(crypto_symbol)
+            self.user_crypto_entry += f"-{crypto_symbol}-"
+
 
         pass
-    def add_crypto_entry(self):
+    def add_portfolio_entry(self):
         crypto_quantity = self.root.ids.input_quantity.text
         crypto_symbol = self.root.ids.spinner_symbol.text.upper()
 
-        if crypto_symbol in self.user_crypto_entry:
+        if crypto_symbol in self.user_portfolio_entry:
             print(f"{crypto_symbol} already added ")
             popup = Popup(title=f'{crypto_symbol} already added',
                           content=Label(text=f"{crypto_symbol} was already in your portfolio! "),
@@ -146,7 +159,7 @@ class PortfolioApp(App):
                           size_hint=(0.7, 0.2))
             popup.open()
             self.quantity.append(int(crypto_quantity))
-            self.user_crypto_entry.append(crypto_symbol)
+            self.user_portfolio_entry.append(crypto_symbol)
 
         pass
 

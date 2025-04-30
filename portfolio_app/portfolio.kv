@@ -3,7 +3,7 @@
     size_hint: 0.7, 0.2
     title:"Notice"
     Label:
-        text: "This screen is for deleting entries\nbe aware of what you are deleting"
+        text: "This screen is for deleting data\nbe aware of what you are deleting"
         font_size:18
 
 
@@ -118,6 +118,12 @@ ScreenManager:
                         disabled: False
                         on_press:
                             app.add_crypto()
+                    Button:
+                        text: 'REMOVE COIN'
+                        on_press:
+                            root.transition.direction = 'left'
+                            root.current = 'crypto_delete'
+                            Factory.Notice().open()
 
 
 
@@ -206,7 +212,7 @@ ScreenManager:
                     size_hint: (1,.5)
                     text: 'CREATE ENTRY'
                     on_press:
-                        app.add_crypto_entry()
+                        app.add_portfolio_entry()
     Screen:
         name: 'portfolio value'
         BoxLayout:
@@ -295,6 +301,7 @@ ScreenManager:
                 size_hint_y: .3
                 halign: 'center'
                 font_size:40
+                multiline: False
             BoxLayout:
                 padding:20
                 orientation: 'horizontal'
@@ -305,6 +312,57 @@ ScreenManager:
                     on_press:
                         root.transition.direction = 'right'
                         root.current = 'portfolio value'
+                Button:
+                    text: 'Delete Entry'
+                    size_hint_x:.5
+                    size_hint_y:.3
+                    on_press:
+                        app.delete_entry()
+
+    Screen:
+        name: "crypto_delete"
+        BoxLayout:
+            padding: 40
+            orientation: 'vertical'
+            Label:
+                text: "Coins"
+                size_hint_y:.2
+                font_size: 35
+                bold: True
+                canvas.before:
+                    Color:
+                        rgba: 0.45, 0.45, 0.45, 1
+                    Rectangle:
+                        size: self.size
+                        pos: self.pos
+
+            Label:
+                canvas.before:
+                    Color:
+                        rgba: 0.35, 0.35, .35, 1
+                    Rectangle:
+                        size: self.size
+                        pos: self.pos
+                text: app.user_crypto_entry
+            Label:
+                text: "To delete a coin, type the symbol of the cryptocurrency you\n want to remove from your account. Pressing \"Delete Entry\"\n will confirm its deletion."
+                halign: 'center'
+            TextInput:
+                id: crypto_input_delete
+                size_hint_y: .3
+                halign: 'center'
+                font_size:40
+                multiline: False
+            BoxLayout:
+                padding:20
+                orientation:'horizontal'
+                Button
+                    text: 'Back'
+                    size_hint_x:.5
+                    size_hint_y:.3
+                    on_press:
+                        root.transition.direction = 'right'
+                        root.current = 'New Crypto'
                 Button:
                     text: 'Delete Entry'
                     size_hint_x:.5
