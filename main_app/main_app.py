@@ -11,22 +11,34 @@ class MainApp(App):
         super(MainApp, self).__init__(**kwargs)
         inspector.create_inspector(Window, self)
 
-
     def build(self):
+        self.get_users()
         self.root.ids.choose_existing.values = self.existing_accounts # TODO: on startup, this should be assigned the names of the user saved in the database
+
+    def get_users(self):
+        pass # TODO: This should contact the database and gather all existing names and attach it to the existing_accounts list
 
     def login(self):
         # TODO: this needs to get either the user selected or create a new user based on the text input
-        app.root.current = "main_navigation"
+
         new_name = self.root.ids.new_name.text
         name = self.root.ids.choose_existing.text
-        if new_name:
+        if len(new_name) > 0:
             name = f"{new_name}"
             self.existing_accounts.append(name)
             self.root.ids.choose_existing.values.append(name)
-            pass # TODO: this should contact the database and create a new account
+            self.create_new_user() # TODO: this should contact the database and create a new account
+            app.root.current = "main_navigation"
+        elif len(new_name) == 0 and name == 'Choose Existing Account':
+            self.root.ids.login_error.text = "Please either choose an existing account or create a new account"
+        elif new_name in self.existing_accounts:
+            self.root.ids.login_error.text = f"Account {new_name} already exist!"
+        else:
+            app.root.current = "main_navigation"
+            self.root.ids.navigation_title.text = name
 
-        self.root.ids.navigation_title.text = name
+    def create_new_user(self):
+        pass
 
     def select_portfolio(self):
         # TODO: this should send the user to the portfolio app
