@@ -1,44 +1,4 @@
 #:import Factory kivy.factory.Factory
-<confirmPopup@Popup>
-    auto_dismiss:False
-    size_hint: 0.7, 0.2
-    title:"Coin Added"
-    Button:
-        text: "Your Coin was Added to the Database"
-        font_size:18
-        on_release:
-            root.dismiss()
-
-<confirmPopup2@Popup>
-    auto_dismiss:False
-    size_hint: 0.7, 0.2
-    title:"Entry Added"
-    Button:
-        text: "Your Entry was Added to your Portfolio"
-        font_size:18
-        on_release:
-            root.dismiss()
-
-<ErrorPopup2@Popup>
-    auto_dismiss:False
-    size_hint: 0.7, 0.2
-    title:"Error"
-    Button:
-        text: "Make sure all fields are filled"
-        font_size:18
-        on_release:
-            root.dismiss()
-
-<Error2Popup2@Popup>
-    auto_dismiss:False
-    size_hint: 0.7, 0.2
-    title:"Error"
-    Button:
-        text: "The Coin you are adding already exists"
-        font_size:18
-        on_release:
-            root.dismiss()
-
 <Notice@Popup>
     size_hint: 0.7, 0.2
     title:"Notice"
@@ -305,12 +265,30 @@ ScreenManager:
     Screen:
         name: "entry_delete"
         BoxLayout:
-            padding: 20
+            padding: 40
             orientation: 'vertical'
             Label:
+                text: "Entries"
+                size_hint_y:.2
+                font_size: 35
+                bold: True
+                canvas.before:
+                    Color:
+                        rgba: 0.45, 0.45, 0.45, 1
+                    Rectangle:
+                        size: self.size
+                        pos: self.pos
+
+            Label:
+                canvas.before:
+                    Color:
+                        rgba: 0.35, 0.35, .35, 1
+                    Rectangle:
+                        size: self.size
+                        pos: self.pos
                 text: app.Portfolio_symbols
             Label:
-                text: "To delete a entry, type the symbol of the crypto entry you want\n to remove from your portfolio. Pressing \"delete\" will\n confirm its deletion"
+                text: "To delete a entry, type the symbol of the crypto entry you want\n to remove from your portfolio. Pressing \"Delete Entry\" will\n confirm its deletion."
                 halign: 'center'
             TextInput:
                 id: delete_input
@@ -318,16 +296,19 @@ ScreenManager:
                 halign: 'center'
                 font_size:40
             BoxLayout:
+                padding:20
                 orientation: 'horizontal'
                 Button
                     text: 'Back'
                     size_hint_x:.5
+                    size_hint_y:.3
                     on_press:
                         root.transition.direction = 'right'
                         root.current = 'portfolio value'
                 Button:
                     text: 'Delete Entry'
                     size_hint_x:.5
+                    size_hint_y:.3
                     on_press:
                         app.delete_entry()
 
