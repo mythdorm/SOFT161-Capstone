@@ -48,7 +48,12 @@ ScreenManager:
                     on_press:
                         root.transition.direction = 'left'
                         root.current = 'portfolio value'
-                        app.get_portfolio_value()
+                        app.get_portfolio_value
+                Button:
+                    text: "Back to Main"
+                    font_size: 20
+                    size_hint_y: .3
+
 
     Screen:
         name: 'New Crypto'
