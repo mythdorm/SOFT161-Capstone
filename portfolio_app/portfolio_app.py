@@ -23,7 +23,7 @@ coin_gecko_api = CoinGeckoAPI()
 
 class PortfolioApp(App):
     item = NumericProperty(2)
-    user_crypto = ListProperty(["Crypt0", "Crypt1", "Crypt2"])
+    user_crypto_name = ListProperty(["Crypt0", "Crypt1", "Crypt2"])
     symbol = ListProperty(["CRY","PAT","STAR"])
     price = ListProperty([100,200,300])
     quantity = ListProperty()
@@ -81,7 +81,7 @@ class PortfolioApp(App):
             del self.quantity[delete_index]
 
             self.get_portfolio_value()
-            self.currentSize = len(self.user_crypto)
+            self.currentSize = len(self.user_crypto_name)
 
             print(self.symbol)
             popup = Popup(title=f'{symbol_input} Deleted',
@@ -108,7 +108,7 @@ class PortfolioApp(App):
         crypto_cost = int(self.root.ids.price_spin.text)
 
 
-        if crypto in self.user_crypto:
+        if crypto in self.user_crypto_name:
             print(f"{crypto} already added ")
             popup = Popup(title=f'{crypto} already added', content=Label(text=f"{crypto} was already in to your database! "),
                           size_hint=(0.7, 0.2))
@@ -127,7 +127,7 @@ class PortfolioApp(App):
         else:
 
             print(f"{crypto}, {crypto_symbol}, {crypto_cost}")
-            self.user_crypto.append(crypto)
+            self.user_crypto_name.append(crypto)
             self.price.append(crypto_cost)
             self.lastPrice.append(crypto_cost)
             self.symbol.append(crypto_symbol.upper())
@@ -141,6 +141,32 @@ class PortfolioApp(App):
 
 
         pass
+
+    def remove_crypto(self):
+        crypto_input = self.root.ids.crypto_input_delete.text.upper()
+        if crypto_input in self.user_portfolio_entry:
+            popup = Popup(title=f'{crypto_input} wasn\'t removed',
+                          content=Label(
+                              text=f"{crypto_input} could not be removed from your portfolio\n({crypto_input} is an entry in your portfolio)"),
+                          size_hint=(0.8, 0.2))
+            popup.open()
+
+        elif crypto_input in self.symbol:
+            delete_index = self.symbol.index(crypto_input)
+            print(delete_index)
+            del self.symbol[delete_index]
+            del self.price[delete_index]
+            del self.lastPrice[delete_index]
+            print(crypto_input)
+
+            i = 0
+            snapshot =""
+            while i < len(self.symbol):
+                snapshot += f" -{self.symbol[i]}- "
+                i = i + 1
+            self.user_crypto_entry = snapshot
+
+
     def add_portfolio_entry(self):
         crypto_quantity = self.root.ids.input_quantity.text
         crypto_symbol = self.root.ids.spinner_symbol.text.upper()
@@ -163,13 +189,21 @@ class PortfolioApp(App):
 
         pass
 
+    def load_temp_data(self):
+        i = 0
+        while i < len(self.symbol):
+            self.user_crypto_entry += f" -{self.symbol[i]}- "
+            i = i + 1
+
 
 
 
 def main():
     try:
         app = PortfolioApp()
+        app.load_temp_data()
         app.run()
+
     except SQLAlchemyError as exception:
         print('Database connection failed!', file=stderr)
         print(f'Cause: {exception}', file=stderr)
