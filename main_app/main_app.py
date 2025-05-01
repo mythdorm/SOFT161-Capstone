@@ -1,7 +1,10 @@
+import os
+import subprocess
+import sys
 from kivy.app import App
 from kivy.modules import inspector
 from kivy.core.window import Window
-from kivy.properties import StringProperty, ListProperty
+from kivy.properties import StringProperty, ListProperty, Clock
 
 
 class MainApp(App):
@@ -42,7 +45,12 @@ class MainApp(App):
 
     def select_portfolio(self):
         # TODO: this should send the user to the portfolio app
-        pass
+        python = sys.executable
+        root = os.path.abspath(os.path.join(os.getcwd(), '..'))
+        path = os.path.join(root, 'portfolio_app', 'portfolio_app.py')
+        subprocess.Popen([python, path])
+        Clock.schedule_once(lambda dt: App.get_running_app().stop(), 1)
+
 
     def select_watchlist(self):
         # TODO: this should navigate the user to the watchlist app
