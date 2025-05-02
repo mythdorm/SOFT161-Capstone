@@ -21,19 +21,25 @@
             text: "New Watchlist Entry"
             size_hint_y: None
             height: 50
-            on_press: app.root.current = 'new_entry'
+            on_press: root.manager.current = 'new_entry'
 
         Button:
             text: "View Watchlist"
             size_hint_y: None
             height: 50
-            on_press: app.root.current = 'view_watchlist'
+            on_press: root.manager.current = 'view_watchlist'
 
         Button:
             text: "Refresh Prices"
             size_hint_y: None
             height: 50
-            on_press: app.root.current = 'refresh_prices'
+            on_press: root.manager.current = 'refresh_prices'
+
+        Button:
+            text: "Back to Main"
+            size_hint_y: None
+            height: 50
+            on_press: root.manager.current = 'main_navigation'
 
 <NewEntryScreen>:
     BoxLayout:
@@ -80,7 +86,8 @@
             text: "Back"
             size_hint_y: None
             height: 50
-            on_press: app.root.current = 'menu'
+            on_press: root.manager.current = 'menu'
+
 <ViewWatchlistScreen>:
     BoxLayout:
         orientation: 'vertical'
@@ -88,7 +95,6 @@
         padding: 10
 
         ScrollView:
-            id: scroll
             do_scroll_x: False
             do_scroll_y: True
 
@@ -106,9 +112,7 @@
 
             Button:
                 text: "Back"
-                on_press: app.root.current = 'menu'
-
-
+                on_press: root.manager.current = 'menu'
 
 <RefreshPricesScreen>:
     BoxLayout:
@@ -134,4 +138,4 @@
             text: "Back"
             size_hint_y: None
             height: 50
-            on_press: app.root.current = 'menu'
+            on_press: root.manager.current = 'menu'

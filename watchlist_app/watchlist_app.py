@@ -1,7 +1,7 @@
 from kivy.app import App
 from kivy.uix.screenmanager import ScreenManager, Screen
-from installer import session
-from installer import Watchlist
+from watchlist import session
+from watchlist import Watchlist
 from pycoingecko import CoinGeckoAPI
 from kivy.uix.popup import Popup
 from kivy.uix.label import Label
