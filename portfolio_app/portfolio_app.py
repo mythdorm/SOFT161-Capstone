@@ -1,3 +1,4 @@
+from datetime import date
 from sys import stderr
 
 from kivy.app import App
@@ -15,20 +16,32 @@ from sqlalchemy.util import symbol
 Window.size = (400, 700)
 
 coin_gecko_api = CoinGeckoAPI()
+'''
 
-#prices = coin_gecko_api.get_price(ids='bitcoin,ethereum', vs_currencies='usd')
+checked_coin = coin_gecko_api.get_price(ids='zzz', vs_currencies='usd')
 
+arb_date = '01-02-2025'
+date_format = '%d-%m-%Y'
 
-#print(prices)
+today = date.today()
 
+print(today)
+print(date.strftime(date.today(), date_format))
+
+last_price = coin_gecko_api.get_coin_history_by_id(id='zzz', date=arb_date)
+
+print(checked_coin["zzz"]["usd"])
+print(last_price["market_data"]["current_price"]["usd"])
+
+'''
 class PortfolioApp(App):
     item = NumericProperty(2)
-    user_crypto_name = ListProperty(["Crypt0", "Crypt1", "Crypt2"])
-    symbol = ListProperty(["CRY","PAT","STAR"])
-    price = ListProperty([100,200,300])
+    user_crypto_name = ListProperty()
+    symbol = ListProperty()
+    price = ListProperty()
     quantity = ListProperty()
-    lastPrice = ListProperty([50,230,300])
-
+    lastPrice = ListProperty()
+    date = ListProperty()
 
     user_portfolio_entry = ListProperty()
     Portfolio = StringProperty("")
@@ -39,19 +52,22 @@ class PortfolioApp(App):
 
     def build(self):
         inspector.create_inspector(Window, self)  # For inspection (press control-e to toggle).
+        print(self.currentSize)
+        print(len(self.user_portfolio_entry))
 
     def get_portfolio_value(self):
         snapshot = ""
         symbol_snapshot = ""
-        print(len(self.user_portfolio_entry))
+        print("im currenty the current size! my size is: ", self.currentSize)
+        print("im teh portfoilo length! my length is: ", len(self.user_portfolio_entry))
         if self.currentSize != len(self.user_portfolio_entry):
             i = 0
             while i < len(self.user_portfolio_entry):
                 amount = self.get_entry_amount(self.user_portfolio_entry[i])
-                last_price =self.get_entry_last_price(self.user_portfolio_entry[i])
+                last_price = self.get_entry_last_price(self.user_portfolio_entry[i])
                 snapshot += f"{self.user_portfolio_entry[i].upper()}        "
                 snapshot += f"{amount * self.quantity[i]}   ("
-                snapshot += f"{(((amount - last_price ) / last_price)*100 ):.1f} %)\n"
+                snapshot += f"{(((amount - last_price) / last_price) * 100):.1f} %)\n"
                 symbol_snapshot += f"- {self.user_portfolio_entry[i]} -"
                 i += 1
 
@@ -100,17 +116,20 @@ class PortfolioApp(App):
             print("nope")
             print(self.symbol)
 
-        pass
-
     def add_crypto(self):
         crypto = self.root.ids.name_input.text
         crypto_symbol = self.root.ids.symbol_input.text.upper()
         crypto_cost = int(self.root.ids.price_spin.text)
-
+        # gecko_coins = coin_gecko_api.get_coins_list()
+        try:
+            check_coin = coin_gecko_api.get_price(ids=f'{crypto}', vs_currencies='usd')
+        except TypeError:
+            print('CoinGecko API error')
 
         if crypto in self.user_crypto_name:
             print(f"{crypto} already added ")
-            popup = Popup(title=f'{crypto} already added', content=Label(text=f"{crypto} was already in to your database! "),
+            popup = Popup(title=f'{crypto} already added',
+                          content=Label(text=f"{crypto} was already in to your database! "),
                           size_hint=(0.7, 0.2))
             print(self.symbol)
             print(crypto_symbol)
@@ -119,16 +138,24 @@ class PortfolioApp(App):
         elif crypto_symbol in self.symbol:
             print(f"{crypto} already added ")
             popup = Popup(title=f'{crypto} already added',
-                          content=Label(text=f"{crypto} was already in your database\n(Shares same symbol as! \"{crypto_symbol}\") "),
+                          content=Label(
+                              text=f"{crypto} was already in your database\n(Shares same symbol as! \"{crypto_symbol}\") "),
                           size_hint=(0.7, 0.2))
             popup.open()
             print(self.symbol)
             print(crypto_symbol)
+        elif len(check_coin) == 0:
+            print(f"{crypto_symbol} not an available coin")
+            popup = Popup(title=f'{crypto} not valid',
+                          content=Label(
+                              text=f"{crypto} was not found as a currency in the coingecko database"),
+                          size_hint=(0.7, 0.2))
+            popup.open()
         else:
 
             print(f"{crypto}, {crypto_symbol}, {crypto_cost}")
             self.user_crypto_name.append(crypto)
-            self.price.append(crypto_cost)
+            self.price.append(check_coin[f"{crypto}"]["usd"])
             self.lastPrice.append(crypto_cost)
             self.symbol.append(crypto_symbol.upper())
             popup = Popup(title=f'{crypto} added successfully',
@@ -138,9 +165,6 @@ class PortfolioApp(App):
             print(self.symbol)
             print(crypto_symbol)
             self.user_crypto_entry += f"-{crypto_symbol}-"
-
-
-        pass
 
     def remove_crypto(self):
         crypto_input = self.root.ids.crypto_input_delete.text.upper()
@@ -160,12 +184,11 @@ class PortfolioApp(App):
             print(crypto_input)
 
             i = 0
-            snapshot =""
+            snapshot = ""
             while i < len(self.symbol):
                 snapshot += f" -{self.symbol[i]}- "
                 i = i + 1
             self.user_crypto_entry = snapshot
-
 
     def add_portfolio_entry(self):
         crypto_quantity = self.root.ids.input_quantity.text
@@ -186,16 +209,14 @@ class PortfolioApp(App):
             popup.open()
             self.quantity.append(int(crypto_quantity))
             self.user_portfolio_entry.append(crypto_symbol)
-
-        pass
+            print(self.currentSize)
+            print(len(self.user_portfolio_entry))
 
     def load_temp_data(self):
         i = 0
         while i < len(self.symbol):
             self.user_crypto_entry += f" -{self.symbol[i]}- "
             i = i + 1
-
-
 
 
 def main():
@@ -208,6 +229,7 @@ def main():
         print('Database connection failed!', file=stderr)
         print(f'Cause: {exception}', file=stderr)
         exit(1)
+
 
 if __name__ == '__main__':
     main()
