@@ -101,12 +101,19 @@ ScreenManager:
                     font_size: 25
                     text:'Crypto Price'
                     size_hint:(.25,.3)
-                Spinner:
+                Label:
+                    canvas.before:
+                        Color:
+                            rgba: 0.45, 0.45, 0.45, 1
+                        Rectangle:
+                            size: self.size
+                            pos: self.pos
                     id: price_spin
                     font_size: 20
-                    text:"Price"
-                    size_hint: (.35,.25)
-                    values:'400','500','600'
+                    italic: True
+                    text:"Price is Obtained\nfrom coingecko."
+                    size_hint: (.45,.25)
+
             BoxLayout:
                 orientation: 'vertical'
                 padding: 20
@@ -191,14 +198,17 @@ ScreenManager:
                         text:"Date"
                         font_size: 25
                     Spinner:
+                        id:spinner_day
                         font_size: 20
                         text:"Day"
                         values:'1','2','3','4','5','6','7','8','9','10', '11','12','13','14','15','16','17','18','19','20','21','22','23','24','25','26','27','28','29','30','31'
                     Spinner:
+                        id:spinner_month
                         font_size: 20
                         text:"Month"
                         values:'1','2','3','4','5','6','7','8','9','10', '11','12'
                     Spinner:
+                        id:spinner_year
                         font_size: 20
                         text:"Year"
                         values:'2020','2021','2022','2023','2024','2025'
@@ -218,6 +228,7 @@ ScreenManager:
                     text: 'CREATE ENTRY'
                     on_press:
                         app.add_portfolio_entry()
+
     Screen:
         name: 'portfolio value'
         BoxLayout:

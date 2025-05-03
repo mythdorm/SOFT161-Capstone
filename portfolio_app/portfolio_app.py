@@ -1,6 +1,7 @@
 from datetime import date
 from sys import stderr
 
+from Demos.security.sspi.validate_password import validate
 from kivy.app import App
 from kivy.modules import inspector  # For inspection
 from kivy.core.window import Window  # For inspection
@@ -16,7 +17,7 @@ from sqlalchemy.util import symbol
 Window.size = (400, 700)
 
 coin_gecko_api = CoinGeckoAPI()
-'''
+
 
 checked_coin = coin_gecko_api.get_price(ids='zzz', vs_currencies='usd')
 
@@ -25,15 +26,30 @@ date_format = '%d-%m-%Y'
 
 today = date.today()
 
+'''
+
+
+
 print(today)
 print(date.strftime(date.today(), date_format))
 
 last_price = coin_gecko_api.get_coin_history_by_id(id='zzz', date=arb_date)
 
+
+
 print(checked_coin["zzz"]["usd"])
 print(last_price["market_data"]["current_price"]["usd"])
 
+xxcoin_value = coin_gecko_api.get_price(ids='zzz', vs_currencies='usd')
+xxxcoin_last_value = coin_gecko_api.get_coin_history_by_id(id='zzz', date='1-1-2025')
+
+print('--------------------------')
+coin_price_today = coin_value["zzz"]["usd"]
+coin_price_last = coin_last_value["market_data"]["current_price"]["usd"]
+print(coin_price_today)
+print(coin_price_last)
 '''
+
 class PortfolioApp(App):
     item = NumericProperty(2)
     user_crypto_name = ListProperty()
@@ -41,7 +57,7 @@ class PortfolioApp(App):
     price = ListProperty()
     quantity = ListProperty()
     lastPrice = ListProperty()
-    date = ListProperty()
+    dates = ListProperty()
 
     user_portfolio_entry = ListProperty()
     Portfolio = StringProperty("")
@@ -119,12 +135,18 @@ class PortfolioApp(App):
     def add_crypto(self):
         crypto = self.root.ids.name_input.text
         crypto_symbol = self.root.ids.symbol_input.text.upper()
-        crypto_cost = int(self.root.ids.price_spin.text)
+        #crypto_cost = int(self.root.ids.price_spin.text)
         # gecko_coins = coin_gecko_api.get_coins_list()
         try:
-            check_coin = coin_gecko_api.get_price(ids=f'{crypto}', vs_currencies='usd')
+            coin_data = coin_gecko_api.get_price(ids=f'{crypto}', vs_currencies='usd')
+            crypto_cost = coin_data[f"{crypto}"]["usd"]
         except TypeError:
             print('CoinGecko API error')
+            popup = Popup(title='error',
+                          content=Label(text="CoinGecko API error - please try again later"),
+                          size_hint=(0.7, 0.2))
+            popup.open()
+            exit(1)
 
         if crypto in self.user_crypto_name:
             print(f"{crypto} already added ")
@@ -144,7 +166,7 @@ class PortfolioApp(App):
             popup.open()
             print(self.symbol)
             print(crypto_symbol)
-        elif len(check_coin) == 0:
+        elif len(coin_data) == 0:
             print(f"{crypto_symbol} not an available coin")
             popup = Popup(title=f'{crypto} not valid',
                           content=Label(
@@ -155,7 +177,7 @@ class PortfolioApp(App):
 
             print(f"{crypto}, {crypto_symbol}, {crypto_cost}")
             self.user_crypto_name.append(crypto)
-            self.price.append(check_coin[f"{crypto}"]["usd"])
+            self.price.append(coin_data[f"{crypto}"]["usd"])
             self.lastPrice.append(crypto_cost)
             self.symbol.append(crypto_symbol.upper())
             popup = Popup(title=f'{crypto} added successfully',
@@ -176,12 +198,19 @@ class PortfolioApp(App):
             popup.open()
 
         elif crypto_input in self.symbol:
+            popup = Popup(title=f'{crypto_input} removed',
+                          content=Label(
+                              text=f"{crypto_input} was removed from your account"),
+                          size_hint=(0.7, 0.2))
+            popup.open()
             delete_index = self.symbol.index(crypto_input)
             print(delete_index)
             del self.symbol[delete_index]
             del self.price[delete_index]
             del self.lastPrice[delete_index]
+            del self.user_crypto_name[delete_index]
             print(crypto_input)
+
 
             i = 0
             snapshot = ""
@@ -203,14 +232,43 @@ class PortfolioApp(App):
             print(crypto_symbol)
             popup.open()
         else:
-            popup = Popup(title=f'{crypto_symbol} wadded',
-                          content=Label(text=f"{crypto_symbol} was to your Portfolio :)"),
+            if self.get_purchase_date():
+
+                popup = Popup(title=f'{crypto_symbol} added',
+                              content=Label(text=f"{crypto_symbol} was to your Portfolio :)"),
+                              size_hint=(0.7, 0.2))
+                popup.open()
+                self.quantity.append(int(crypto_quantity))
+                self.user_portfolio_entry.append(crypto_symbol)
+                print(self.currentSize)
+                print(len(self.user_portfolio_entry))
+
+
+    def get_purchase_date(self):
+
+        try:
+            day = int(self.root.ids.spinner_day.text)
+            month = int(self.root.ids.spinner_month.text)
+            year = int(self.root.ids.spinner_year.text)
+            valid_date = True
+
+            purchase_date = f"{day}-{month}-{year}"
+            print(purchase_date)
+            self.dates.append(purchase_date)
+            print(self.dates)
+
+            return valid_date
+        except ValueError:
+            popup = Popup(title=f'invalid date',
+                          content=Label(text="Please enter a valid date"),
                           size_hint=(0.7, 0.2))
             popup.open()
-            self.quantity.append(int(crypto_quantity))
-            self.user_portfolio_entry.append(crypto_symbol)
-            print(self.currentSize)
-            print(len(self.user_portfolio_entry))
+
+
+
+
+
+
 
     def load_temp_data(self):
         i = 0
