@@ -137,56 +137,65 @@ class PortfolioApp(App):
         crypto_symbol = self.root.ids.symbol_input.text.upper()
         #crypto_cost = int(self.root.ids.price_spin.text)
         # gecko_coins = coin_gecko_api.get_coins_list()
-        try:
-            coin_data = coin_gecko_api.get_price(ids=f'{crypto}', vs_currencies='usd')
-            crypto_cost = coin_data[f"{crypto}"]["usd"]
-        except TypeError:
-            print('CoinGecko API error')
-            popup = Popup(title='error',
-                          content=Label(text="CoinGecko API error - please try again later"),
-                          size_hint=(0.7, 0.2))
-            popup.open()
-            exit(1)
 
-        if crypto in self.user_crypto_name:
-            print(f"{crypto} already added ")
-            popup = Popup(title=f'{crypto} already added',
-                          content=Label(text=f"{crypto} was already in to your database! "),
+
+        if len(crypto) == 0 or len(crypto_symbol) == 0:
+            popup = Popup(title="error",
+                          content=Label(text="Please fill in all fields "),
                           size_hint=(0.7, 0.2))
             print(self.symbol)
             print(crypto_symbol)
-            popup.open()
-
-        elif crypto_symbol in self.symbol:
-            print(f"{crypto} already added ")
-            popup = Popup(title=f'{crypto} already added',
-                          content=Label(
-                              text=f"{crypto} was already in your database\n(Shares same symbol as! \"{crypto_symbol}\") "),
-                          size_hint=(0.7, 0.2))
-            popup.open()
-            print(self.symbol)
-            print(crypto_symbol)
-        elif len(coin_data) == 0:
-            print(f"{crypto_symbol} not an available coin")
-            popup = Popup(title=f'{crypto} not valid',
-                          content=Label(
-                              text=f"{crypto} was not found as a currency in the coingecko database"),
-                          size_hint=(0.7, 0.2))
             popup.open()
         else:
+            try:
+                coin_data = coin_gecko_api.get_price(ids=f'{crypto}', vs_currencies='usd')
+                crypto_cost = coin_data[f"{crypto}"]["usd"]
+            except KeyError:
+                print('CoinGecko API error')
+                popup = Popup(title='error',
+                              content=Label(text="CoinGecko API error - please try again"),
+                              size_hint=(0.7, 0.2))
+                popup.open()
 
-            print(f"{crypto}, {crypto_symbol}, {crypto_cost}")
-            self.user_crypto_name.append(crypto)
-            self.price.append(coin_data[f"{crypto}"]["usd"])
-            self.lastPrice.append(crypto_cost)
-            self.symbol.append(crypto_symbol.upper())
-            popup = Popup(title=f'{crypto} added successfully',
-                          content=Label(text=f"{crypto} was added to your database "),
-                          size_hint=(0.7, 0.2))
-            popup.open()
-            print(self.symbol)
-            print(crypto_symbol)
-            self.user_crypto_entry += f"-{crypto_symbol}-"
+            if crypto in self.user_crypto_name:
+                print(f"{crypto} already added ")
+                popup = Popup(title=f'{crypto} already added',
+                              content=Label(text=f"{crypto} was already in to your database! "),
+                              size_hint=(0.7, 0.2))
+                print(self.symbol)
+                print(crypto_symbol)
+                popup.open()
+
+            elif crypto_symbol in self.symbol:
+                print(f"{crypto} already added ")
+                popup = Popup(title=f'{crypto} already added',
+                              content=Label(
+                                  text=f"{crypto} was already in your database\n(Shares same symbol as! \"{crypto_symbol}\") "),
+                              size_hint=(0.7, 0.2))
+                popup.open()
+                print(self.symbol)
+                print(crypto_symbol)
+            elif len(coin_data) == 0:
+                print(f"{crypto_symbol} not an available coin")
+                popup = Popup(title=f'{crypto} not valid',
+                              content=Label(
+                                  text=f"{crypto} was not found as a currency in the coingecko database"),
+                              size_hint=(0.7, 0.2))
+                popup.open()
+            else:
+
+                print(f"{crypto}, {crypto_symbol}, {crypto_cost}")
+                self.user_crypto_name.append(crypto)
+                self.price.append(coin_data[f"{crypto}"]["usd"])
+                self.lastPrice.append(crypto_cost)
+                self.symbol.append(crypto_symbol.upper())
+                popup = Popup(title=f'{crypto} added successfully',
+                              content=Label(text=f"{crypto} was added to your database "),
+                              size_hint=(0.7, 0.2))
+                popup.open()
+                print(self.symbol)
+                print(crypto_symbol)
+                self.user_crypto_entry += f"-{crypto_symbol}-"
 
     def remove_crypto(self):
         crypto_input = self.root.ids.crypto_input_delete.text.upper()
@@ -223,7 +232,20 @@ class PortfolioApp(App):
         crypto_quantity = self.root.ids.input_quantity.text
         crypto_symbol = self.root.ids.spinner_symbol.text.upper()
 
-        if crypto_symbol in self.user_portfolio_entry:
+
+        if len(crypto_symbol) == 0:
+            popup = Popup(title='Error',
+                          content=Label(text="Please select a crypto symbol\n(if none found, add a new crytocurrency!)"),
+                          size_hint=(0.7, 0.2))
+            popup.open()
+        elif len(crypto_quantity) == 0 or crypto_quantity == 0:
+            popup = Popup(title='Error',
+                          content=Label(text="please enter a valid quantity"),
+                          size_hint=(0.7, 0.2))
+            popup.open()
+
+
+        elif crypto_symbol in self.user_portfolio_entry:
             print(f"{crypto_symbol} already added ")
             popup = Popup(title=f'{crypto_symbol} already added',
                           content=Label(text=f"{crypto_symbol} was already in your portfolio! "),
