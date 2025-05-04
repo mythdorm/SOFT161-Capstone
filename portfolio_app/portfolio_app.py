@@ -24,42 +24,21 @@ checked_coin = coin_gecko_api.get_price(ids='zzz', vs_currencies='usd')
 arb_date = '01-02-2025'
 date_format = '%d-%m-%Y'
 
-today = date.today()
+today = date.strftime(
+    date.today(),date_format)
 
-'''
-
-
-
-print(today)
-print(date.strftime(date.today(), date_format))
-
-last_price = coin_gecko_api.get_coin_history_by_id(id='zzz', date=arb_date)
-
-
-
-print(checked_coin["zzz"]["usd"])
-print(last_price["market_data"]["current_price"]["usd"])
-
-xxcoin_value = coin_gecko_api.get_price(ids='zzz', vs_currencies='usd')
-xxxcoin_last_value = coin_gecko_api.get_coin_history_by_id(id='zzz', date='1-1-2025')
-
-print('--------------------------')
-coin_price_today = coin_value["zzz"]["usd"]
-coin_price_last = coin_last_value["market_data"]["current_price"]["usd"]
-print(coin_price_today)
-print(coin_price_last)
-'''
 
 class PortfolioApp(App):
     item = NumericProperty(2)
     user_crypto_name = ListProperty()
     symbol = ListProperty()
-    price = ListProperty()
-    quantity = ListProperty()
-    lastPrice = ListProperty()
-    dates = ListProperty()
+    purchase_price = ListProperty()
 
+    #lastPrice = ListProperty()
+    dates = ListProperty()
     user_portfolio_entry = ListProperty()
+    quantity = ListProperty()
+
     Portfolio = StringProperty("")
     Portfolio_symbols = StringProperty("")
     user_crypto_entry = StringProperty("")
@@ -81,10 +60,10 @@ class PortfolioApp(App):
             while i < len(self.user_portfolio_entry):
                 amount = self.get_entry_amount(self.user_portfolio_entry[i])
                 current_price = self.get_entry_current_price(self.user_portfolio_entry[i])
-                snapshot += f"{self.user_portfolio_entry[i].upper()}        "
-                snapshot += f"{amount * self.quantity[i]}   ("
-                snapshot += f"{(((current_price - self.price[i]) / current_price) * 100):.1f} %)\n"
-                symbol_snapshot += f"- {self.user_portfolio_entry[i]} -"
+                snapshot += f"{self.user_portfolio_entry[i].upper()}        " # getting symbol for coin
+                snapshot += f"{amount * self.quantity[i]}   (" # calculation for current value of a coin
+                snapshot += f"{(((current_price - self.purchase_price[i]) / current_price) * 100):.1f} %)\n" # calculation of percent change of coin
+                symbol_snapshot += f"- {self.user_portfolio_entry[i]} -" # building String for deletion screen
                 i += 1
 
             self.currentSize = len(self.user_portfolio_entry)
@@ -95,7 +74,7 @@ class PortfolioApp(App):
 
     def get_entry_amount(self, target_symbol):
         price_index = self.symbol.index(target_symbol)
-        value = self.price[price_index]
+        value = self.purchase_price[price_index]
         print(value)
         return value
 
@@ -135,6 +114,15 @@ class PortfolioApp(App):
             popup.open()
             print("nope")
             print(self.symbol)
+
+    def update_purchase_price(self, param, purchase_date):
+        name_index = self.symbol.index(param)
+        crypto_name = f"{self.user_crypto_name[name_index]}"
+        coin_purchase_value = coin_gecko_api.get_coin_history_by_id(id=f'{crypto_name}', date=purchase_date)
+
+        self.purchase_price[name_index] = coin_purchase_value["market_data"]["current_price"]["usd"]
+
+
 
     def add_crypto(self):
         crypto = self.root.ids.name_input.text
@@ -190,8 +178,8 @@ class PortfolioApp(App):
 
                 print(f"{crypto}, {crypto_symbol}, {crypto_cost}")
                 self.user_crypto_name.append(crypto)
-                self.price.append(coin_data[f"{crypto}"]["usd"])
-                self.lastPrice.append(crypto_cost)
+                self.purchase_price.append(coin_data[f"{crypto}"]["usd"])
+                #self.lastPrice.append(crypto_cost)
                 self.symbol.append(crypto_symbol.upper())
                 popup = Popup(title=f'{crypto} added successfully',
                               content=Label(text=f"{crypto} was added to your database "),
@@ -219,8 +207,8 @@ class PortfolioApp(App):
             delete_index = self.symbol.index(crypto_input)
             print(delete_index)
             del self.symbol[delete_index]
-            del self.price[delete_index]
-            del self.lastPrice[delete_index]
+            del self.purchase_price[delete_index]
+            #del self.lastPrice[delete_index]
             del self.user_crypto_name[delete_index]
             print(crypto_input)
 
@@ -258,7 +246,7 @@ class PortfolioApp(App):
             print(crypto_symbol)
             popup.open()
         else:
-            if self.get_purchase_date():
+            if self.get_purchase_date(crypto_symbol):
 
                 popup = Popup(title=f'{crypto_symbol} added',
                               content=Label(text=f"{crypto_symbol} was to your Portfolio :)"),
@@ -270,7 +258,7 @@ class PortfolioApp(App):
                 print(len(self.user_portfolio_entry))
 
 
-    def get_purchase_date(self):
+    def get_purchase_date(self,crypto_symbol):
 
         try:
             day = int(self.root.ids.spinner_day.text)
@@ -279,9 +267,14 @@ class PortfolioApp(App):
             valid_date = True
 
             purchase_date = f"{day}-{month}-{year}"
+            if purchase_date !=today:
+                self.update_purchase_price(crypto_symbol,purchase_date)
+
             print(purchase_date)
             self.dates.append(purchase_date)
             print(self.dates)
+
+
 
             return valid_date
         except ValueError:
