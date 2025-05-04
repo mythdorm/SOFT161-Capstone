@@ -80,10 +80,10 @@ class PortfolioApp(App):
             i = 0
             while i < len(self.user_portfolio_entry):
                 amount = self.get_entry_amount(self.user_portfolio_entry[i])
-                last_price = self.get_entry_last_price(self.user_portfolio_entry[i])
+                current_price = self.get_entry_current_price(self.user_portfolio_entry[i])
                 snapshot += f"{self.user_portfolio_entry[i].upper()}        "
                 snapshot += f"{amount * self.quantity[i]}   ("
-                snapshot += f"{(((amount - last_price) / last_price) * 100):.1f} %)\n"
+                snapshot += f"{(((current_price - self.price[i]) / current_price) * 100):.1f} %)\n"
                 symbol_snapshot += f"- {self.user_portfolio_entry[i]} -"
                 i += 1
 
@@ -99,9 +99,13 @@ class PortfolioApp(App):
         print(value)
         return value
 
-    def get_entry_last_price(self, param):
-        price_index = self.symbol.index(param)
-        value = self.lastPrice[price_index]
+    def get_entry_current_price(self, param):
+        name_index = self.symbol.index(param)
+        crypto_name = f"{self.user_crypto_name[name_index]}"
+        print(crypto_name)
+        #obtains the current price of cryptocurrency
+        get_price = coin_gecko_api.get_price(ids=f"{crypto_name}", vs_currencies='usd')
+        value = get_price[crypto_name]["usd"]
         return value
 
     def delete_entry(self):
