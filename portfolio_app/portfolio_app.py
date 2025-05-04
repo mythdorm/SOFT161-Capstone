@@ -54,14 +54,14 @@ class PortfolioApp(App):
         snapshot = ""
         symbol_snapshot = ""
         print("im currenty the current size! my size is: ", self.currentSize)
-        print("im teh portfoilo length! my length is: ", len(self.user_portfolio_entry))
+        print("im the portfoilo length! my length is: ", len(self.user_portfolio_entry))
         if self.currentSize != len(self.user_portfolio_entry):
             i = 0
             while i < len(self.user_portfolio_entry):
                 amount = self.get_entry_amount(self.user_portfolio_entry[i])
                 current_price = self.get_entry_current_price(self.user_portfolio_entry[i])
                 snapshot += f"{self.user_portfolio_entry[i].upper()}        " # getting symbol for coin
-                snapshot += f"{amount * self.quantity[i]}   (" # calculation for current value of a coin
+                snapshot += f"{amount * self.quantity[i]:.5f}  (" # calculation for current value of a coin
                 snapshot += f"{(((current_price - self.purchase_price[i]) / current_price) * 100):.1f} %)\n" # calculation of percent change of coin
                 symbol_snapshot += f"- {self.user_portfolio_entry[i]} -" # building String for deletion screen
                 i += 1
@@ -94,9 +94,10 @@ class PortfolioApp(App):
             print(delete_index)
             del self.user_portfolio_entry[delete_index]
             del self.quantity[delete_index]
+            del self.dates[delete_index]
 
             self.get_portfolio_value()
-            self.currentSize = len(self.user_crypto_name)
+            self.currentSize = len(self.user_portfolio_entry)
 
             print(self.symbol)
             popup = Popup(title=f'{symbol_input} Deleted',
@@ -119,8 +120,14 @@ class PortfolioApp(App):
         name_index = self.symbol.index(param)
         crypto_name = f"{self.user_crypto_name[name_index]}"
         coin_purchase_value = coin_gecko_api.get_coin_history_by_id(id=f'{crypto_name}', date=purchase_date)
-
-        self.purchase_price[name_index] = coin_purchase_value["market_data"]["current_price"]["usd"]
+        try:
+            self.purchase_price[name_index] = coin_purchase_value["market_data"]["current_price"]["usd"]
+        except KeyError:
+            popup = Popup(title=f'Notice Date',
+                          content=Label(
+                              text=f"{crypto_name} date is in the future. "),
+                          size_hint=(0.7, 0.2))
+            popup.open()
 
 
 
@@ -279,7 +286,7 @@ class PortfolioApp(App):
             return valid_date
         except ValueError:
             popup = Popup(title=f'invalid date',
-                          content=Label(text="Please enter a valid date"),
+                          content=Label(text="Please enter a valid date Within past 365 days"),
                           size_hint=(0.7, 0.2))
             popup.open()
 
