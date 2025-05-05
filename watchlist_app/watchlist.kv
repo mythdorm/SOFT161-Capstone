@@ -39,7 +39,7 @@
             text: "Back to Main"
             size_hint_y: None
             height: 50
-            on_press: root.manager.current = 'main_navigation'
+            on_press: app.stop()
 
 <NewEntryScreen>:
     BoxLayout:
@@ -69,7 +69,7 @@
         Label:
             id: feedback_label
             text: ""
-            color: 1, 0, 0, 1  # Red color for errors
+            color: 1, 0, 0, 1
             size_hint_y: None
             height: 20
             text_size: self.width, None

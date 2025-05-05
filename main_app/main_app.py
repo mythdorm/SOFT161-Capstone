@@ -19,7 +19,7 @@ class MainApp(App):
         self.root.ids.choose_existing.values = self.existing_accounts # TODO: on startup, this should be assigned the names of the user saved in the database
 
     def get_users(self):
-        pass # TODO: This should contact the database and gather all existing names and attach it to the existing_accounts list
+        pass# TODO: This should contact the database and gather all existing names and attach it to the existing_accounts list
 
     def login(self):
         # TODO: this needs to get either the user selected or create a new user based on the text input
@@ -49,12 +49,15 @@ class MainApp(App):
         root = os.path.abspath(os.path.join(os.getcwd(), '..'))
         path = os.path.join(root, 'portfolio_app', 'portfolio_app.py')
         subprocess.Popen([python, path])
-        Clock.schedule_once(lambda dt: App.get_running_app().stop(), 1)
+        Clock.schedule_once(lambda dt: App.get_running_app().stop(), 2)
 
 
     def select_watchlist(self):
-        # TODO: this should navigate the user to the watchlist app
-        pass
+        python = sys.executable
+        path = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', 'watchlist_app', 'watchlist_app.py'))
+        print(f"Launching Watchlist App from: {path}")
+        subprocess.Popen([python, path])
+
 
     def switch_user(self):
         self.root.ids.new_name.text = ""

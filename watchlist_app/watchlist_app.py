@@ -1,10 +1,12 @@
 from kivy.app import App
 from kivy.uix.screenmanager import ScreenManager, Screen
-from watchlist import session
+from watchlist import session,current_user
 from watchlist import Watchlist
 from pycoingecko import CoinGeckoAPI
 from kivy.uix.popup import Popup
 from kivy.uix.label import Label
+import time
+
 
 
 def is_valid_symbol(symbol, name):
@@ -45,7 +47,13 @@ class NewEntryScreen(Screen):
             return
 
         target_price = float(target) if target else None
-        new_coin = Watchlist(name=name, symbol=symbol.upper(), last_price=0.0, target_price=target_price)
+        new_coin = Watchlist(
+            name=name,
+            symbol=symbol.upper(),
+            last_price=0.0,
+            target_price=target_price,
+            user=current_user
+        )
         session.add(new_coin)
         session.commit()
 
@@ -93,16 +101,17 @@ class RefreshPricesScreen(Screen):
         self.ids.refresh_feedback.text = ""
 
     def refresh_prices(self):
-        try:
-            cg = CoinGeckoAPI()  # Create once
-            coins = session.query(Watchlist).all()
-            symbols = [coin.symbol.lower() for coin in coins]
-            if not symbols:
-                self.ids.refresh_feedback.text = "No coins in your watchlist."
-                return
+        from pycoingecko import CoinGeckoAPI
+        cg = CoinGeckoAPI()
+        coins = session.query(Watchlist).filter_by(user_id=current_user.user_id).all()
+        symbols = [coin.symbol.lower() for coin in coins]
+        if not symbols:
+            return "No coins in your watchlist."
 
+        try:
             coin_list = cg.get_coins_list()
-            symbol_to_id = {coin["symbol"].lower(): coin["id"] for coin in coin_list if coin["symbol"].lower() in symbols}
+            symbol_to_id = {coin["symbol"].lower(): coin["id"] for coin in coin_list if
+                            coin["symbol"].lower() in symbols}
 
             ids_to_fetch = ",".join(symbol_to_id.values())
             prices = cg.get_price(ids=ids_to_fetch, vs_currencies='usd')
@@ -112,20 +121,20 @@ class RefreshPricesScreen(Screen):
                 if not coin_id:
                     continue
 
+                time.sleep(1.2)  # Respect CoinGecko rate limits
                 new_price = prices.get(coin_id, {}).get("usd", 0.0)
                 coin.last_price = new_price
-
-                if coin.target_price and new_price >= coin.target_price:
-                    self.show_target_popup(coin.name, new_price)
+                print(f"Updated {coin.symbol} to ${new_price}")
 
             session.commit()
-            self.ids.refresh_feedback.text = "Prices refreshed successfully!"
+            return "Prices refreshed successfully!"
 
         except Exception as e:
             print("Error refreshing prices:", e)
-            self.ids.refresh_feedback.text = "Failed to refresh prices."
+            return "Failed to refresh prices."
 
-    def show_target_popup(self, coin_name, price):
+
+def show_target_popup(self, coin_name, price):
         popup = Popup(
             title='Target Reached!',
             content=Label(text=f"{coin_name} reached ${price:.2f}"),
@@ -135,6 +144,7 @@ class RefreshPricesScreen(Screen):
 
 class WatchlistApp(App):
     def build(self):
+
         sm = ScreenManager()
         sm.add_widget(MenuScreen(name='menu'))
         sm.add_widget(NewEntryScreen(name='new_entry'))

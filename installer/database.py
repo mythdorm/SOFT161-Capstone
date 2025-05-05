@@ -20,7 +20,7 @@ class UserData(Persisted):
 
     user = relationship('User', back_populates='data')
     portfolio = relationship('CryptoPortfolio', back_populates='data')
-
+    watchlist = relationship("Watchlist", back_populates="user", cascade="all, delete-orphan")
 
 class CryptoPortfolio(Persisted):
     __tablename__ = 'crypto_portfolio'
@@ -54,11 +54,15 @@ class CryptoCurrencies(Persisted):
     entries = relationship('PortfolioEntry', back_populates='crypto')
 class Watchlist(Persisted):
     __tablename__ = 'watchlist'
+
     id = Column(Integer, primary_key=True)
-    name = Column(String(100), nullable=False)
-    symbol = Column(String(10), nullable=False, unique=True)
+    name = Column(String, nullable=False)
+    symbol = Column(String, nullable=False)
+    target_price = Column(Float)
     last_price = Column(Float)
-    target_price = Column(Float, nullable=True)
+    user_id = Column(Integer, ForeignKey('user_data.user_id'), nullable=False)
+
+    user = relationship("UserData", back_populates="watchlist")
 
 class UsersDatabase(object):
     @staticmethod
