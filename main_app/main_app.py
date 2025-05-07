@@ -25,7 +25,8 @@ class MainApp(App):
         self.root.ids.choose_existing.values = self.existing_accounts # TODO: on startup, this should be assigned the names of the user saved in the database
 
     def get_users(self):
-        pass# TODO: This should contact the database and gather all existing names and attach it to the existing_accounts list
+        users = self.session.query(User.user_name).all()
+        self.existing_accounts = [user[0] for user in users]
 
     def login(self):
         # TODO: this needs to get either the user selected or create a new user based on the text input
@@ -36,7 +37,7 @@ class MainApp(App):
             name = f"{new_name}"
             self.existing_accounts.append(name)
             self.root.ids.choose_existing.values.append(name)
-            self.create_new_user() # TODO: this should contact the database and create a new account
+            self.create_new_user()
             app.root.current = "main_navigation"
         elif len(new_name) == 0 and name == 'Choose Existing Account':
             self.root.ids.login_error.text = "Please either choose an existing account or create a new account"
@@ -44,11 +45,12 @@ class MainApp(App):
             self.root.ids.login_error.text = f"Account {new_name} already exist!"
         else:
             app.root.current = "main_navigation"
-            self.root.ids.navigation_title.text = name
+        self.root.ids.navigation_title.text = name
 
     def create_new_user(self):
         self.session.add(User(user_name=str(self.root.ids.new_name.text)))
         self.session.commit()
+        self.existing_accounts.append(str(self.root.ids.new_name.text))
 
     def select_portfolio(self):
         # TODO: this should send the user to the portfolio app
