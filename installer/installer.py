@@ -9,7 +9,7 @@ def add_starter_data(session):
 
 def main():
     try:
-        url = UsersDatabase.construct_mysql_url('localhost', 3306, 'users', 'root', 'MPathy09*') # Change this according to personal machine
+        url = UsersDatabase.construct_mysql_url('localhost', 3306, 'users', 'root', 'Mpathy09*') # Change this according to personal machine
         user_database = UsersDatabase(url)
         user_database.ensure_tables_exist()
         print("Tables created")

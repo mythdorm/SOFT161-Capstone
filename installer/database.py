@@ -56,8 +56,8 @@ class Watchlist(Persisted):
     __tablename__ = 'watchlist'
 
     id = Column(Integer, primary_key=True)
-    name = Column(String, nullable=False)
-    symbol = Column(String, nullable=False)
+    name = Column(String(265), nullable=False)
+    symbol = Column(String(265), nullable=False)
     target_price = Column(Float)
     last_price = Column(Float)
     user_id = Column(Integer, ForeignKey('user_data.user_id'), nullable=False)
