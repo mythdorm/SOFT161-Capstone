@@ -6,12 +6,18 @@ from kivy.modules import inspector
 from kivy.core.window import Window
 from kivy.properties import StringProperty, ListProperty, Clock
 
+from database import UsersDatabase, User
+
 
 class MainApp(App):
     existing_accounts = ListProperty()
 
     def __init__(self, **kwargs):
         super(MainApp, self).__init__(**kwargs)
+        url = UsersDatabase.construct_mysql_url('localhost', 3306, 'users', 'devuser',
+                                                'dev06')  # Change this according to personal machine
+        user_database = UsersDatabase(url)
+        self.session = user_database.create_session()
         inspector.create_inspector(Window, self)
 
     def build(self):
@@ -41,7 +47,8 @@ class MainApp(App):
             self.root.ids.navigation_title.text = name
 
     def create_new_user(self):
-        pass
+        self.session.add(User(user_name=str(self.root.ids.new_name.text)))
+        self.session.commit()
 
     def select_portfolio(self):
         # TODO: this should send the user to the portfolio app
