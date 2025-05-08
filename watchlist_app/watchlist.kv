@@ -41,6 +41,7 @@
             height: 50
             on_press: app.stop()
 
+
 <NewEntryScreen>:
     BoxLayout:
         orientation: 'vertical'
@@ -88,6 +89,7 @@
             height: 50
             on_press: root.manager.current = 'menu'
 
+
 <ViewWatchlistScreen>:
     BoxLayout:
         orientation: 'vertical'
@@ -113,6 +115,11 @@
             Button:
                 text: "Back"
                 on_press: root.manager.current = 'menu'
+
+            Button:
+                text: "Reset Watchlist"
+                on_press: root.reset_and_refresh()
+
 
 <RefreshPricesScreen>:
     BoxLayout:

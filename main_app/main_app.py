@@ -6,7 +6,7 @@ from kivy.modules import inspector
 from kivy.core.window import Window
 from kivy.properties import StringProperty, ListProperty, Clock
 
-from database import UsersDatabase, User
+from installer.database import UsersDatabase, User
 
 
 class MainApp(App):
@@ -14,8 +14,8 @@ class MainApp(App):
 
     def __init__(self, **kwargs):
         super(MainApp, self).__init__(**kwargs)
-        url = UsersDatabase.construct_mysql_url('localhost', 3306, 'users', 'devuser',
-                                                'dev06')  # Change this according to personal machine
+        url = UsersDatabase.construct_mysql_url('localhost', 3306, 'users', 'root',
+                                                '29052006')  # Change this according to personal machine
         user_database = UsersDatabase(url)
         self.session = user_database.create_session()
         inspector.create_inspector(Window, self)
@@ -58,7 +58,7 @@ class MainApp(App):
         root = os.path.abspath(os.path.join(os.getcwd(), '..'))
         path = os.path.join(root, 'portfolio_app', 'portfolio_app.py')
         subprocess.Popen([python, path])
-        Clock.schedule_once(lambda dt: App.get_running_app().stop(), 2)
+
 
 
     def select_watchlist(self):

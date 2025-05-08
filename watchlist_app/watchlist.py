@@ -52,6 +52,11 @@ engine = create_engine(f'sqlite:///{os.path.abspath(db_path)}')
 Session = sessionmaker(bind=engine)
 session = Session()
 
+if __name__ == '__main__':
+    Persisted.metadata.drop_all(engine)
+    Persisted.metadata.create_all(engine)
+
+
 # Ensure all tables are created
 Persisted.metadata.create_all(engine)
 

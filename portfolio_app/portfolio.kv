@@ -51,8 +51,9 @@ ScreenManager:
                         app.get_portfolio_value()
                 Button:
                     text: "Back to Main"
-                    font_size: 20
-                    size_hint_y: .3
+                    size_hint_y: None
+                    height: 50
+                    on_press: app.stop()
 
 
     Screen:

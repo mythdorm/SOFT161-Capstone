@@ -13,7 +13,7 @@ from kivy.properties import NumericProperty, ListProperty, StringProperty
 from sqlalchemy.exc import SQLAlchemyError
 from pycoingecko import CoinGeckoAPI
 from sqlalchemy.util import symbol
-
+from watchlist_app.watchlist import session,Watchlist,current_user
 Window.size = (400, 700)
 
 coin_gecko_api = CoinGeckoAPI()
@@ -129,72 +129,44 @@ class PortfolioApp(App):
                           size_hint=(0.7, 0.2))
             popup.open()
 
-
-
     def add_crypto(self):
         crypto = self.root.ids.name_input.text
         crypto_symbol = self.root.ids.symbol_input.text.upper()
-        #crypto_cost = int(self.root.ids.price_spin.text)
-        # gecko_coins = coin_gecko_api.get_coins_list()
-
 
         if len(crypto) == 0 or len(crypto_symbol) == 0:
             popup = Popup(title="error",
                           content=Label(text="Please fill in all fields "),
                           size_hint=(0.7, 0.2))
-            print(self.symbol)
-            print(crypto_symbol)
             popup.open()
-        else:
-            try:
-                coin_data = coin_gecko_api.get_price(ids=f'{crypto}', vs_currencies='usd')
-                crypto_cost = coin_data[f"{crypto}"]["usd"]
-            except KeyError:
-                print('CoinGecko API error')
-                popup = Popup(title='error',
-                              content=Label(text="CoinGecko API error - please try again"),
-                              size_hint=(0.7, 0.2))
-                popup.open()
+            return
 
-            if crypto in self.user_crypto_name:
-                print(f"{crypto} already added ")
-                popup = Popup(title=f'{crypto} already added',
-                              content=Label(text=f"{crypto} was already in to your database! "),
-                              size_hint=(0.7, 0.2))
-                print(self.symbol)
-                print(crypto_symbol)
-                popup.open()
+        try:
+            coin_data = coin_gecko_api.get_price(ids=f'{crypto}', vs_currencies='usd')
+            crypto_cost = coin_data[f"{crypto}"]["usd"]
+        except KeyError:
+            popup = Popup(title='error',
+                          content=Label(text="CoinGecko API error - please try again"),
+                          size_hint=(0.7, 0.2))
+            popup.open()
+            return  # Early return so you don't use undefined crypto_cost
 
-            elif crypto_symbol in self.symbol:
-                print(f"{crypto} already added ")
-                popup = Popup(title=f'{crypto} already added',
-                              content=Label(
-                                  text=f"{crypto} was already in your database\n(Shares same symbol as! \"{crypto_symbol}\") "),
-                              size_hint=(0.7, 0.2))
-                popup.open()
-                print(self.symbol)
-                print(crypto_symbol)
-            elif len(coin_data) == 0:
-                print(f"{crypto_symbol} not an available coin")
-                popup = Popup(title=f'{crypto} not valid',
-                              content=Label(
-                                  text=f"{crypto} was not found as a currency in the coingecko database"),
-                              size_hint=(0.7, 0.2))
-                popup.open()
-            else:
+        if crypto in self.user_crypto_name or crypto_symbol in self.symbol:
+            popup = Popup(title=f'{crypto} already added',
+                          content=Label(text=f"{crypto} was already in your database!"),
+                          size_hint=(0.7, 0.2))
+            popup.open()
+            return
 
-                print(f"{crypto}, {crypto_symbol}, {crypto_cost}")
-                self.user_crypto_name.append(crypto)
-                self.purchase_price.append(coin_data[f"{crypto}"]["usd"])
-                #self.lastPrice.append(crypto_cost)
-                self.symbol.append(crypto_symbol.upper())
-                popup = Popup(title=f'{crypto} added successfully',
-                              content=Label(text=f"{crypto} was added to your database "),
-                              size_hint=(0.7, 0.2))
-                popup.open()
-                print(self.symbol)
-                print(crypto_symbol)
-                self.user_crypto_entry += f"-{crypto_symbol}-"
+        # Valid crypto - proceed
+        self.user_crypto_name.append(crypto)
+        self.purchase_price.append(crypto_cost)
+        self.symbol.append(crypto_symbol)
+        self.user_crypto_entry += f"-{crypto_symbol}-"
+
+        popup = Popup(title=f'{crypto} added successfully',
+                      content=Label(text=f"{crypto} was added to your database "),
+                      size_hint=(0.7, 0.2))
+        popup.open()
 
     def remove_crypto(self):
         crypto_input = self.root.ids.crypto_input_delete.text.upper()
@@ -231,39 +203,66 @@ class PortfolioApp(App):
         crypto_quantity = self.root.ids.input_quantity.text
         crypto_symbol = self.root.ids.spinner_symbol.text.upper()
 
-
         if len(crypto_symbol) == 0:
             popup = Popup(title='Error',
-                          content=Label(text="Please select a crypto symbol\n(if none found, add a new crytocurrency!)"),
+                          content=Label(
+                              text="Please select a crypto symbol\n(if none found, add a new cryptocurrency!)"),
                           size_hint=(0.7, 0.2))
             popup.open()
-        elif len(crypto_quantity) == 0 or crypto_quantity == 0:
+            return
+
+        if len(crypto_quantity) == 0 or not crypto_quantity.isdigit() or int(crypto_quantity) == 0:
             popup = Popup(title='Error',
-                          content=Label(text="please enter a valid quantity"),
+                          content=Label(text="Please enter a valid quantity"),
                           size_hint=(0.7, 0.2))
             popup.open()
+            return
 
-
-        elif crypto_symbol in self.user_portfolio_entry:
-            print(f"{crypto_symbol} already added ")
+        if crypto_symbol in self.user_portfolio_entry:
             popup = Popup(title=f'{crypto_symbol} already added',
-                          content=Label(text=f"{crypto_symbol} was already in your portfolio! "),
+                          content=Label(text=f"{crypto_symbol} was already in your portfolio!"),
                           size_hint=(0.7, 0.2))
-            print(self.symbol)
-            print(crypto_symbol)
             popup.open()
-        else:
-            if self.get_purchase_date(crypto_symbol):
+            return
 
-                popup = Popup(title=f'{crypto_symbol} added',
-                              content=Label(text=f"{crypto_symbol} was to your Portfolio :)"),
-                              size_hint=(0.7, 0.2))
-                popup.open()
-                self.quantity.append(int(crypto_quantity))
-                self.user_portfolio_entry.append(crypto_symbol)
-                print(self.currentSize)
-                print(len(self.user_portfolio_entry))
+        # Try to get purchase date and update price
+        if not self.get_purchase_date(crypto_symbol):
+            return  # purchase date failed — do nothing
 
+        # ✅ Add to portfolio
+        self.quantity.append(int(crypto_quantity))
+        self.user_portfolio_entry.append(crypto_symbol)
+
+        popup = Popup(title=f'{crypto_symbol} added',
+                      content=Label(text=f"{crypto_symbol} was added to your Portfolio :)"),
+                      size_hint=(0.7, 0.2))
+        popup.open()
+
+        print(self.currentSize)
+        print(len(self.user_portfolio_entry))
+
+        # ✅ Add to watchlist if not present
+        existing = session.query(Watchlist).filter_by(user_id=current_user.user_id, symbol=crypto_symbol).first()
+
+        if not existing:
+            name_index = self.symbol.index(crypto_symbol)
+            coin_name = self.user_crypto_name[name_index]
+
+            try:
+                current_price = self.get_entry_current_price(crypto_symbol)
+            except Exception as e:
+                current_price = 0.0
+
+            new_watch = Watchlist(
+                user_id=current_user.user_id,
+                name=coin_name,
+                symbol=crypto_symbol,
+                target_price=None,
+                last_price=current_price
+            )
+            session.add(new_watch)
+            session.commit()
+            print(f"[INFO] {crypto_symbol} also added to Watchlist.")
 
     def get_purchase_date(self,crypto_symbol):
 
@@ -289,6 +288,7 @@ class PortfolioApp(App):
                           content=Label(text="Please enter a valid date Within past 365 days"),
                           size_hint=(0.7, 0.2))
             popup.open()
+            return False;
 
 
 
