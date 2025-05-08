@@ -130,7 +130,7 @@ class PortfolioApp(App):
             popup.open()
 
     def add_crypto(self):
-        crypto = self.root.ids.name_input.text
+        crypto = self.root.ids.name_input.text.lower()
         crypto_symbol = self.root.ids.symbol_input.text.upper()
 
         if len(crypto) == 0 or len(crypto_symbol) == 0:
