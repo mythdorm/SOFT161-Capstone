@@ -13,19 +13,16 @@ from kivy.properties import NumericProperty, ListProperty, StringProperty
 from sqlalchemy.exc import SQLAlchemyError
 from pycoingecko import CoinGeckoAPI
 from sqlalchemy.util import symbol
-from watchlist_app.watchlist import session,Watchlist,current_user
+from watchlist_app.watchlist import session, Watchlist, current_user
+
 Window.size = (400, 700)
 
 coin_gecko_api = CoinGeckoAPI()
 
-
-checked_coin = coin_gecko_api.get_price(ids='zzz', vs_currencies='usd')
-
-arb_date = '01-02-2025'
 date_format = '%d-%m-%Y'
 
 today = date.strftime(
-    date.today(),date_format)
+    date.today(), date_format)
 
 
 class PortfolioApp(App):
@@ -34,7 +31,7 @@ class PortfolioApp(App):
     symbol = ListProperty()
     purchase_price = ListProperty()
 
-    #lastPrice = ListProperty()
+    # lastPrice = ListProperty()
     dates = ListProperty()
     user_portfolio_entry = ListProperty()
     quantity = ListProperty()
@@ -47,42 +44,34 @@ class PortfolioApp(App):
 
     def build(self):
         inspector.create_inspector(Window, self)  # For inspection (press control-e to toggle).
-        print(self.currentSize)
-        print(len(self.user_portfolio_entry))
 
     def get_portfolio_value(self):
         snapshot = ""
         symbol_snapshot = ""
-        print("im currenty the current size! my size is: ", self.currentSize)
-        print("im the portfoilo length! my length is: ", len(self.user_portfolio_entry))
         if self.currentSize != len(self.user_portfolio_entry):
             i = 0
             while i < len(self.user_portfolio_entry):
                 amount = self.get_entry_amount(self.user_portfolio_entry[i])
                 current_price = self.get_entry_current_price(self.user_portfolio_entry[i])
-                snapshot += f"{self.user_portfolio_entry[i].upper()}        " # getting symbol for coin
-                snapshot += f"{amount * self.quantity[i]:.5f}  (" # calculation for current value of a coin
-                snapshot += f"{(((current_price - self.purchase_price[i]) / current_price) * 100):.1f} %)\n" # calculation of percent change of coin
-                symbol_snapshot += f"- {self.user_portfolio_entry[i]} -" # building String for deletion screen
+                snapshot += f"{self.user_portfolio_entry[i].upper()}        "  # getting symbol for coin
+                snapshot += f"{amount * self.quantity[i]:.5f}  ("  # calculation for current value of a coin
+                snapshot += f"{(((current_price - self.purchase_price[i]) / current_price) * 100):.1f} %)\n"  # calculation of percent change of coin
+                symbol_snapshot += f"- {self.user_portfolio_entry[i]} -"  # building String for deletion screen
                 i += 1
 
             self.currentSize = len(self.user_portfolio_entry)
-            print(snapshot)
-            print(self.Portfolio_symbols)
             self.Portfolio = snapshot
             self.Portfolio_symbols = symbol_snapshot
 
     def get_entry_amount(self, target_symbol):
         price_index = self.symbol.index(target_symbol)
         value = self.purchase_price[price_index]
-        print(value)
         return value
 
     def get_entry_current_price(self, param):
         name_index = self.symbol.index(param)
         crypto_name = f"{self.user_crypto_name[name_index]}"
-        print(crypto_name)
-        #obtains the current price of cryptocurrency
+        # obtains the current price of cryptocurrency
         get_price = coin_gecko_api.get_price(ids=f"{crypto_name}", vs_currencies='usd')
         value = get_price[crypto_name]["usd"]
         return value
@@ -91,7 +80,6 @@ class PortfolioApp(App):
         symbol_input = self.root.ids.delete_input.text.upper()
         if symbol_input in self.user_portfolio_entry:
             delete_index = self.user_portfolio_entry.index(symbol_input)
-            print(delete_index)
             del self.user_portfolio_entry[delete_index]
             del self.quantity[delete_index]
             del self.dates[delete_index]
@@ -99,22 +87,18 @@ class PortfolioApp(App):
             self.get_portfolio_value()
             self.currentSize = len(self.user_portfolio_entry)
 
-            print(self.symbol)
             popup = Popup(title=f'{symbol_input} Deleted',
                           content=Label(
                               text=f"{symbol_input} was removed from your portfolio "),
                           size_hint=(0.7, 0.2))
             popup.open()
 
-            print("Yup")
         else:
             popup = Popup(title=f'{symbol_input} not found',
                           content=Label(
                               text=f"{symbol_input} was not in your portfolio\n Make sure to use the correct symbol. "),
                           size_hint=(0.7, 0.2))
             popup.open()
-            print("nope")
-            print(self.symbol)
 
     def update_purchase_price(self, param, purchase_date):
         name_index = self.symbol.index(param)
@@ -184,13 +168,11 @@ class PortfolioApp(App):
                           size_hint=(0.7, 0.2))
             popup.open()
             delete_index = self.symbol.index(crypto_input)
-            print(delete_index)
+
             del self.symbol[delete_index]
             del self.purchase_price[delete_index]
-            #del self.lastPrice[delete_index]
+            # del self.lastPrice[delete_index]
             del self.user_crypto_name[delete_index]
-            print(crypto_input)
-
 
             i = 0
             snapshot = ""
@@ -238,9 +220,6 @@ class PortfolioApp(App):
                       size_hint=(0.7, 0.2))
         popup.open()
 
-        print(self.currentSize)
-        print(len(self.user_portfolio_entry))
-
         # ✅ Add to watchlist if not present
         existing = session.query(Watchlist).filter_by(user_id=current_user.user_id, symbol=crypto_symbol).first()
 
@@ -264,7 +243,7 @@ class PortfolioApp(App):
             session.commit()
             print(f"[INFO] {crypto_symbol} also added to Watchlist.")
 
-    def get_purchase_date(self,crypto_symbol):
+    def get_purchase_date(self, crypto_symbol):
 
         try:
             day = int(self.root.ids.spinner_day.text)
@@ -273,14 +252,10 @@ class PortfolioApp(App):
             valid_date = True
 
             purchase_date = f"{day}-{month}-{year}"
-            if purchase_date !=today:
-                self.update_purchase_price(crypto_symbol,purchase_date)
+            if purchase_date != today:
+                self.update_purchase_price(crypto_symbol, purchase_date)
 
-            print(purchase_date)
             self.dates.append(purchase_date)
-            print(self.dates)
-
-
 
             return valid_date
         except ValueError:
@@ -289,12 +264,6 @@ class PortfolioApp(App):
                           size_hint=(0.7, 0.2))
             popup.open()
             return False;
-
-
-
-
-
-
 
     def load_temp_data(self):
         i = 0
