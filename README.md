@@ -25,19 +25,23 @@ Organize and refresh their watchlist manually.
 
 ### In Progress
 - Apps from milestone 1 have been added to app
-- Main app has a gui implemented. functionality to be added
-- coin gecko API need conection
+- Apps from milestone 1 have milestone 2 specification implementation
+- Main app has a GUI implemented and can navigate to screens (functionality for returning to main app needed for portfolio app).
+- Coingecko API has connected to both apps
 - Installer/Database need connection
+- DataBase has been set up with connection to Mysql
 
 
-## Installation
-- Before running the App or installer make sure your IDE is on a Python virtual environment that the installer can communicate with MySQL
-- Make sure kivy and sqlalchemy are imported into the IDE 
-- Create a MySql Account; rememeber your username and password
-- On line (---) of the file (---) update the arguements with you username, password
-- In MySQL create a database with the same name as the (---) in the code
-- When you run the installer you should have confirmation of the creation of the database; check your MySQL to confirm
+## Installation/Running
+- Before running the App or installer make sure your IDE is on a Python virtual environment that the installer can communicate with MySQL.
+- Make sure kivy and sqlalchemy are imported into the IDE.
+- Import pycoingecko using "pip install pycoingecko" in the projects terminal.
+- Create a MySql Account; (remember your username and password).
+- locate "user = UsersDatabase.construct_mysql_url(...)" in the files "main.py" and "installer.py" respectively, update the arguments with you username, password.
+- In MySQL create a database with the name "users" for the database to be built in.
+- Run the installer to create the database. When you run the installer you should have confirmation of the creation of the database; check your MySQL to confirm.
+- Run main.py
 
 ## Authors 
-Jayden , Kojo.T, Ammar, Mihn
+Jayden, Kojo.T, Ammar, Mihn
 
