@@ -129,7 +129,7 @@ class PortfolioApp(App):
             crypto_cost = coin_data[f"{crypto}"]["usd"]
         except KeyError:
             popup = Popup(title='Error',
-                          content=Label(text="CoinGecko API error -\nPlease enter a valid price and try again"),
+                          content=Label(text="CoinGecko API error -\nPlease enter a valid crypto name and try again"),
                           size_hint=(0.7, 0.2))
             popup.open()
             return  # Early return so you don't use undefined crypto_cost
