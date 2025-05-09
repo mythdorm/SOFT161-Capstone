@@ -34,6 +34,8 @@ Organize and refresh their watchlist manually.
 
 ## Installation/Running
 - Before running the App or installer make sure your IDE is on a Python virtual environment that the installer can communicate with MySQL.
+
+
 - Make sure kivy and sqlalchemy are imported into the IDE.
 - Import pycoingecko using "pip install pycoingecko" in the projects terminal.
 - Create a MySql Account; (remember your username and password).
@@ -42,6 +44,21 @@ Organize and refresh their watchlist manually.
 - Run the installer to create the database. When you run the installer you should have confirmation of the creation of the database; check your MySQL to confirm.
 - Run main.py
 
+
+
+**If running main.py results in "sqlalchemy.exc.DatabaseError" run...**
+
+<ins> For Windows PowerShell: </ins>
+
+```bash
+mklink database.py ..\installer\database.py
+```
+<ins> For linux terminal: </ins>
+
+```bash
+ln -sf ../installer/database.py database.py
+```
+ ***Make sure to cd into the folder(s) that has the database.py issues*** 
 ## Authors 
 Jayden, Kojo.T, Ammar, Mihn
 
