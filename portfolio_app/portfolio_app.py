@@ -1,319 +1,265 @@
-from datetime import date
-from sys import stderr
+import threading
+from datetime import date, timedelta
 
-from Demos.security.sspi.validate_password import validate
-from kivy.app import App
-from kivy.modules import inspector  # For inspection
-from kivy.core.window import Window  # For inspection
-from kivy.uix.button import Button
-from kivy.uix.label import Label
+from kivy.clock import Clock
+from kivy.uix.screenmanager import Screen
 from kivy.uix.popup import Popup
-from kivy.uix.textinput import TextInput
-from kivy.properties import NumericProperty, ListProperty, StringProperty
-from sqlalchemy.exc import SQLAlchemyError
+from kivy.uix.label import Label
+from kivy.properties import ListProperty, StringProperty
+
 from pycoingecko import CoinGeckoAPI
-from sqlalchemy.util import symbol
 
-Window.size = (400, 700)
+from installer.db_mixin import DBMixin
+from installer.database import (CryptoCurrencies, PortfolioEntry, CryptoPortfolio, UserCrypto)
 
-coin_gecko_api = CoinGeckoAPI()
+coin_api = CoinGeckoAPI()
+def show_popup(title: str, msg: str):
+    Popup(title=title,
+          content=Label(text=msg),
+          size_hint=(0.7, 0.3),
+          auto_dismiss=True).open()
 
+class PortfolioHomeScreen(DBMixin, Screen):
+    def select_main_app(self):
+        self.manager.current = 'main_navigation'
 
-checked_coin = coin_gecko_api.get_price(ids='zzz', vs_currencies='usd')
-
-arb_date = '01-02-2025'
-date_format = '%d-%m-%Y'
-
-today = date.strftime(
-    date.today(),date_format)
-
-
-class PortfolioApp(App):
-    item = NumericProperty(2)
-    user_crypto_name = ListProperty()
+class NewCryptoScreen(DBMixin, Screen):
     symbol = ListProperty()
-    purchase_price = ListProperty()
-
-    #lastPrice = ListProperty()
-    dates = ListProperty()
-    user_portfolio_entry = ListProperty()
-    quantity = ListProperty()
-
-    Portfolio = StringProperty("")
-    Portfolio_symbols = StringProperty("")
-    user_crypto_entry = StringProperty("")
-
-    currentSize = 0
-
-    def build(self):
-        inspector.create_inspector(Window, self)  # For inspection (press control-e to toggle).
-        print(self.currentSize)
-        print(len(self.user_portfolio_entry))
-
-    def get_portfolio_value(self):
-        snapshot = ""
-        symbol_snapshot = ""
-        print("im currenty the current size! my size is: ", self.currentSize)
-        print("im the portfoilo length! my length is: ", len(self.user_portfolio_entry))
-        if self.currentSize != len(self.user_portfolio_entry):
-            i = 0
-            while i < len(self.user_portfolio_entry):
-                amount = self.get_entry_amount(self.user_portfolio_entry[i])
-                current_price = self.get_entry_current_price(self.user_portfolio_entry[i])
-                snapshot += f"{self.user_portfolio_entry[i].upper()}        " # getting symbol for coin
-                snapshot += f"{amount * self.quantity[i]:.5f}  (" # calculation for current value of a coin
-                snapshot += f"{(((current_price - self.purchase_price[i]) / current_price) * 100):.1f} %)\n" # calculation of percent change of coin
-                symbol_snapshot += f"- {self.user_portfolio_entry[i]} -" # building String for deletion screen
-                i += 1
-
-            self.currentSize = len(self.user_portfolio_entry)
-            print(snapshot)
-            print(self.Portfolio_symbols)
-            self.Portfolio = snapshot
-            self.Portfolio_symbols = symbol_snapshot
-
-    def get_entry_amount(self, target_symbol):
-        price_index = self.symbol.index(target_symbol)
-        value = self.purchase_price[price_index]
-        print(value)
-        return value
-
-    def get_entry_current_price(self, param):
-        name_index = self.symbol.index(param)
-        crypto_name = f"{self.user_crypto_name[name_index]}"
-        print(crypto_name)
-        #obtains the current price of cryptocurrency
-        get_price = coin_gecko_api.get_price(ids=f"{crypto_name}", vs_currencies='usd')
-        value = get_price[crypto_name]["usd"]
-        return value
-
-    def delete_entry(self):
-        symbol_input = self.root.ids.delete_input.text.upper()
-        if symbol_input in self.user_portfolio_entry:
-            delete_index = self.user_portfolio_entry.index(symbol_input)
-            print(delete_index)
-            del self.user_portfolio_entry[delete_index]
-            del self.quantity[delete_index]
-            del self.dates[delete_index]
-
-            self.get_portfolio_value()
-            self.currentSize = len(self.user_portfolio_entry)
-
-            print(self.symbol)
-            popup = Popup(title=f'{symbol_input} Deleted',
-                          content=Label(
-                              text=f"{symbol_input} was removed from your portfolio "),
-                          size_hint=(0.7, 0.2))
-            popup.open()
-
-            print("Yup")
-        else:
-            popup = Popup(title=f'{symbol_input} not found',
-                          content=Label(
-                              text=f"{symbol_input} was not in your portfolio\n Make sure to use the correct symbol. "),
-                          size_hint=(0.7, 0.2))
-            popup.open()
-            print("nope")
-            print(self.symbol)
-
-    def update_purchase_price(self, param, purchase_date):
-        name_index = self.symbol.index(param)
-        crypto_name = f"{self.user_crypto_name[name_index]}"
-        coin_purchase_value = coin_gecko_api.get_coin_history_by_id(id=f'{crypto_name}', date=purchase_date)
-        try:
-            self.purchase_price[name_index] = coin_purchase_value["market_data"]["current_price"]["usd"]
-        except KeyError:
-            popup = Popup(title=f'Notice Date',
-                          content=Label(
-                              text=f"{crypto_name} date is in the future. "),
-                          size_hint=(0.7, 0.2))
-            popup.open()
-
-
+    user_crypto_entry = StringProperty()
+    def on_pre_enter(self):
+        self.refresh_user_data()
+    def refresh_user_data(self):
+        links = (self.session
+                 .query(UserCrypto)
+                 .filter_by(user_id=self.current_user.user_id)
+                 .all())
+        self.symbol = [l.crypto.symbol for l in links]
+        self.user_crypto_entry = "  ".join(self.symbol)
 
     def add_crypto(self):
-        crypto = self.root.ids.name_input.text
-        crypto_symbol = self.root.ids.symbol_input.text.upper()
-        #crypto_cost = int(self.root.ids.price_spin.text)
-        # gecko_coins = coin_gecko_api.get_coins_list()
+        self._name_in   = self.ids.name_input.text.strip()
+        self._symbol_in = self.ids.symbol_input.text.strip().upper()
+        if not self._name_in or not self._symbol_in:
+            return show_popup("Error", "Name & Symbol cannot be empty.")
+        threading.Thread(target=self._add_crypto_worker, daemon=True).start()
 
-
-        if len(crypto) == 0 or len(crypto_symbol) == 0:
-            popup = Popup(title="error",
-                          content=Label(text="Please fill in all fields "),
-                          size_hint=(0.7, 0.2))
-            print(self.symbol)
-            print(crypto_symbol)
-            popup.open()
-        else:
-            try:
-                coin_data = coin_gecko_api.get_price(ids=f'{crypto}', vs_currencies='usd')
-                crypto_cost = coin_data[f"{crypto}"]["usd"]
-            except KeyError:
-                print('CoinGecko API error')
-                popup = Popup(title='error',
-                              content=Label(text="CoinGecko API error - please try again"),
-                              size_hint=(0.7, 0.2))
-                popup.open()
-
-            if crypto in self.user_crypto_name:
-                print(f"{crypto} already added ")
-                popup = Popup(title=f'{crypto} already added',
-                              content=Label(text=f"{crypto} was already in to your database! "),
-                              size_hint=(0.7, 0.2))
-                print(self.symbol)
-                print(crypto_symbol)
-                popup.open()
-
-            elif crypto_symbol in self.symbol:
-                print(f"{crypto} already added ")
-                popup = Popup(title=f'{crypto} already added',
-                              content=Label(
-                                  text=f"{crypto} was already in your database\n(Shares same symbol as! \"{crypto_symbol}\") "),
-                              size_hint=(0.7, 0.2))
-                popup.open()
-                print(self.symbol)
-                print(crypto_symbol)
-            elif len(coin_data) == 0:
-                print(f"{crypto_symbol} not an available coin")
-                popup = Popup(title=f'{crypto} not valid',
-                              content=Label(
-                                  text=f"{crypto} was not found as a currency in the coingecko database"),
-                              size_hint=(0.7, 0.2))
-                popup.open()
-            else:
-
-                print(f"{crypto}, {crypto_symbol}, {crypto_cost}")
-                self.user_crypto_name.append(crypto)
-                self.purchase_price.append(coin_data[f"{crypto}"]["usd"])
-                #self.lastPrice.append(crypto_cost)
-                self.symbol.append(crypto_symbol.upper())
-                popup = Popup(title=f'{crypto} added successfully',
-                              content=Label(text=f"{crypto} was added to your database "),
-                              size_hint=(0.7, 0.2))
-                popup.open()
-                print(self.symbol)
-                print(crypto_symbol)
-                self.user_crypto_entry += f"-{crypto_symbol}-"
-
-    def remove_crypto(self):
-        crypto_input = self.root.ids.crypto_input_delete.text.upper()
-        if crypto_input in self.user_portfolio_entry:
-            popup = Popup(title=f'{crypto_input} wasn\'t removed',
-                          content=Label(
-                              text=f"{crypto_input} could not be removed from your portfolio\n({crypto_input} is an entry in your portfolio)"),
-                          size_hint=(0.8, 0.2))
-            popup.open()
-
-        elif crypto_input in self.symbol:
-            popup = Popup(title=f'{crypto_input} removed',
-                          content=Label(
-                              text=f"{crypto_input} was removed from your account"),
-                          size_hint=(0.7, 0.2))
-            popup.open()
-            delete_index = self.symbol.index(crypto_input)
-            print(delete_index)
-            del self.symbol[delete_index]
-            del self.purchase_price[delete_index]
-            #del self.lastPrice[delete_index]
-            del self.user_crypto_name[delete_index]
-            print(crypto_input)
-
-
-            i = 0
-            snapshot = ""
-            while i < len(self.symbol):
-                snapshot += f" -{self.symbol[i]}- "
-                i = i + 1
-            self.user_crypto_entry = snapshot
-
-    def add_portfolio_entry(self):
-        crypto_quantity = self.root.ids.input_quantity.text
-        crypto_symbol = self.root.ids.spinner_symbol.text.upper()
-
-
-        if len(crypto_symbol) == 0:
-            popup = Popup(title='Error',
-                          content=Label(text="Please select a crypto symbol\n(if none found, add a new crytocurrency!)"),
-                          size_hint=(0.7, 0.2))
-            popup.open()
-        elif len(crypto_quantity) == 0 or crypto_quantity == 0:
-            popup = Popup(title='Error',
-                          content=Label(text="please enter a valid quantity"),
-                          size_hint=(0.7, 0.2))
-            popup.open()
-
-
-        elif crypto_symbol in self.user_portfolio_entry:
-            print(f"{crypto_symbol} already added ")
-            popup = Popup(title=f'{crypto_symbol} already added',
-                          content=Label(text=f"{crypto_symbol} was already in your portfolio! "),
-                          size_hint=(0.7, 0.2))
-            print(self.symbol)
-            print(crypto_symbol)
-            popup.open()
-        else:
-            if self.get_purchase_date(crypto_symbol):
-
-                popup = Popup(title=f'{crypto_symbol} added',
-                              content=Label(text=f"{crypto_symbol} was to your Portfolio :)"),
-                              size_hint=(0.7, 0.2))
-                popup.open()
-                self.quantity.append(int(crypto_quantity))
-                self.user_portfolio_entry.append(crypto_symbol)
-                print(self.currentSize)
-                print(len(self.user_portfolio_entry))
-
-
-    def get_purchase_date(self,crypto_symbol):
-
+    def _add_crypto_worker(self):
+        name_in   = self._name_in
+        symbol_in = self._symbol_in
         try:
-            day = int(self.root.ids.spinner_day.text)
-            month = int(self.root.ids.spinner_month.text)
-            year = int(self.root.ids.spinner_year.text)
-            valid_date = True
+            coins = coin_api.get_coins_list()
+        except Exception:
+            return Clock.schedule_once(lambda dt: show_popup("Error", "Cannot reach CoinGecko API."), 0)
+        match = next((c for c in coins
+                      if c['symbol'].lower() == symbol_in.lower()
+                      and c['name'].lower()   == name_in.lower()), None)
+        if not match:
+            return Clock.schedule_once(
+                lambda dt: show_popup(
+                    "Invalid Coin",
+                    f"No match for “{name_in}” / “{symbol_in}” on CoinGecko."
+                ), 0)
 
-            purchase_date = f"{day}-{month}-{year}"
-            if purchase_date !=today:
-                self.update_purchase_price(crypto_symbol,purchase_date)
+        cg_id = match['id']
+        try:
+            data  = coin_api.get_price(ids=cg_id, vs_currencies='usd')
+            price = float(data[cg_id]['usd'])
+        except Exception:
+            return Clock.schedule_once(
+                lambda dt: show_popup("Price Error",
+                                      f"Couldn’t fetch price for {name_in} ({symbol_in})."),
+                0)
+        curr = (self.session
+                .query(CryptoCurrencies)
+                .filter_by(symbol=symbol_in)
+                .first())
+        if curr:
+            curr.name          = name_in
+            curr.current_price = price
+        else:
+            curr = CryptoCurrencies(
+                name          = name_in,
+                symbol        = symbol_in,
+                current_price = price
+            )
+            self.session.add(curr)
+        self.session.commit()
+        exists = (self.session
+                  .query(UserCrypto)
+                  .filter_by(user_id=self.current_user.user_id,
+                             crypto_id=curr.crypto_id)
+                  .first())
+        if exists:
+            return Clock.schedule_once(
+                lambda dt: show_popup("Duplicate",
+                                      f"{symbol_in} already in your list."), 0)
+        uc = UserCrypto(user_id=self.current_user.user_id,
+                        crypto_id=curr.crypto_id)
+        self.session.add(uc)
+        self.session.commit()
+        def done(dt):
+            show_popup("Success", f"{symbol_in} added at ${price:.2f}")
+            self.refresh_user_data()
+        Clock.schedule_once(done, 0)
 
-            print(purchase_date)
-            self.dates.append(purchase_date)
-            print(self.dates)
-
-
-
-            return valid_date
+class NewPortfolioScreen(DBMixin, Screen):
+    symbol = ListProperty()
+    def on_pre_enter(self):
+        self.refresh_user_data()
+    def refresh_user_data(self):
+        user_coins = (
+            self.session
+            .query(UserCrypto)
+            .filter_by(user_id=self.current_user.user_id)
+            .all()
+        )
+        self.symbol = [uc.crypto.symbol for uc in user_coins]
+        print(f"[DEBUG] Available symbols for new entry: {self.symbol}")
+    def add_portfolio_entry(self):
+        sym     = self.ids.spinner_symbol.text.upper()
+        qty_txt = self.ids.input_quantity.text.strip()
+        if sym not in self.symbol:
+            return show_popup("Error", "Please select a valid crypto.")
+        try:
+            qty = float(qty_txt)
         except ValueError:
-            popup = Popup(title=f'invalid date',
-                          content=Label(text="Please enter a valid date Within past 365 days"),
-                          size_hint=(0.7, 0.2))
-            popup.open()
+            return show_popup("Error", "Quantity must be numeric.")
+        if qty <= 0:
+            return show_popup("Error", "Quantity must be > 0.")
+        d, m, y = (self.ids.spinner_day.text,
+                   self.ids.spinner_month.text,
+                   self.ids.spinner_year.text)
+        if not (d.isdigit() and m.isdigit() and y.isdigit()):
+            return show_popup("Error", "Select Day/Month/Year.")
+        try:
+            purchase_dt = date(int(y), int(m), int(d))
+        except ValueError:
+            return show_popup("Error", "Invalid date combination.")
+        today = date.today()
+        if purchase_dt > today:
+            return show_popup("Error", "Cannot pick a future date.")
+        if purchase_dt < today - timedelta(days=365):
+            return show_popup("Error", "Date > 365 days ago not allowed.")
+        existing = (self.session
+                    .query(CryptoPortfolio)
+                    .join(PortfolioEntry)
+                    .join(CryptoCurrencies)
+                    .filter(CryptoPortfolio.user_id==self.current_user.user_id,
+                            CryptoCurrencies.symbol==sym)
+                    .first())
+        if existing:
+            ent = existing.entry
+            ent.quantity += qty
+            ent.date      = purchase_dt
+            self.session.commit()
+            return show_popup("Updated",
+                              f"Added +{qty} to your {sym} entry.")
+        curr = (self.session
+                .query(CryptoCurrencies)
+                .filter_by(symbol=sym).first())
+        if not curr:
+            return show_popup("Error", f"{sym} not found in master list.")
+        entry = PortfolioEntry(
+            crypto_id      = curr.crypto_id,
+            quantity       = qty,
+            date           = purchase_dt,
+            purchase_price = curr.current_price
+        )
+        self.session.add(entry)
+        self.session.commit()
+        link = CryptoPortfolio(
+            user_id  = self.current_user.user_id,
+            entry_id = entry.entry_id
+        )
+        self.session.add(link)
+        self.session.commit()
+        show_popup("Added",
+                   f"New entry {sym} × {qty} on {purchase_dt:%d-%m-%Y}")
+        self.refresh_user_data()
 
+class PortfolioValueScreen(DBMixin, Screen):
+    def on_pre_enter(self):
+        self.ids.refresh_label.text = "Loading…"
+        threading.Thread(target=self._compute_value, daemon=True).start()
+    def _compute_value(self):
+        rows = (self.session
+                .query(PortfolioEntry, CryptoCurrencies)
+                .join(CryptoPortfolio, CryptoPortfolio.entry_id==PortfolioEntry.entry_id)
+                .join(CryptoCurrencies, CryptoCurrencies.crypto_id==PortfolioEntry.crypto_id)
+                .filter(CryptoPortfolio.user_id==self.current_user.user_id)
+                .all())
+        ids     = [coin.name for _, coin in rows]
+        prices  = {}
+        if ids:
+            try:
+                resp = coin_api.get_price(ids=",".join(ids), vs_currencies='usd')
+                prices = {cid: resp.get(cid,{}).get('usd',0.0) for cid in ids}
+            except Exception:
+                prices = {}
+        lines = []
+        for entry, coin in rows:
+            curr     = prices.get(coin.name, 0.0)
+            invested = entry.quantity * entry.purchase_price
+            current  = entry.quantity * curr
+            pct      = ((curr - entry.purchase_price) / entry.purchase_price * 100
+                        if entry.purchase_price else 0.0)
+            lines.append(f"{coin.symbol}: ${current:.2f}  ({pct:+.1f}%)")
 
+        text = "\n".join(lines) or "No portfolio entries."
+        Clock.schedule_once(lambda dt: self.ids.refresh_label.setter('text')(self.ids.refresh_label, text), 0)
 
+class EntryDeleteScreen(DBMixin, Screen):
+    def on_pre_enter(self):
+        self.refresh_user_data()
+    def refresh_user_data(self):
+        links = (self.session
+                 .query(CryptoPortfolio)
+                 .filter_by(user_id=self.current_user.user_id)
+                 .all())
+        syms = [l.entry.crypto.symbol for l in links]
+        self.ids.entries_label.text = "  ".join(syms)
 
+    def delete_entry(self):
+        sym = self.ids.delete_input.text.strip().upper()
+        link = (self.session
+                .query(CryptoPortfolio)
+                .join(PortfolioEntry)
+                .join(CryptoCurrencies)
+                .filter(CryptoPortfolio.user_id==self.current_user.user_id,
+                        CryptoCurrencies.symbol==sym)
+                .order_by(PortfolioEntry.entry_id.desc())
+                .first())
+        if not link:
+            return show_popup("Not Found", f"No entry for {sym}.")
+        self.session.delete(link)
+        self.session.delete(link.entry)
+        self.session.commit()
+        show_popup("Deleted", f"Removed one {sym} entry.")
+        self.refresh_user_data()
 
-
-
-    def load_temp_data(self):
-        i = 0
-        while i < len(self.symbol):
-            self.user_crypto_entry += f" -{self.symbol[i]}- "
-            i = i + 1
-
-
-def main():
-    try:
-        app = PortfolioApp()
-        app.load_temp_data()
-        app.run()
-
-    except SQLAlchemyError as exception:
-        print('Database connection failed!', file=stderr)
-        print(f'Cause: {exception}', file=stderr)
-        exit(1)
-
-
-if __name__ == '__main__':
-    main()
+class CryptoDeleteScreen(DBMixin, Screen):
+    def on_pre_enter(self):
+        self.refresh_user_data()
+    def refresh_user_data(self):
+        links = (self.session
+                 .query(CryptoPortfolio)
+                 .filter_by(user_id=self.current_user.user_id)
+                 .all())
+        syms = [l.entry.crypto.symbol for l in links]
+        self.ids.crypto_list_label.text = "  ".join(f"-{s}-" for s in syms)
+    def remove_crypto(self):
+        sym = self.ids.crypto_input_delete.text.strip().upper()
+        curr = self.session.query(CryptoCurrencies).filter_by(symbol=sym).first()
+        if not curr:
+            return show_popup("Not Found", f"{sym} isn’t in the database.")
+        ref = (self.session.query(CryptoPortfolio)
+               .join(PortfolioEntry)
+               .filter(PortfolioEntry.crypto_id==curr.crypto_id)
+               .first())
+        if ref:
+            return show_popup("Cannot Delete",
+                              f"{sym} is still in your portfolio.")
+        self.session.delete(curr)
+        self.session.commit()
+        show_popup("Deleted", f"Crypto {sym} removed.")
+        self.refresh_user_data()

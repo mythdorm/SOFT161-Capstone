@@ -1,71 +1,51 @@
-import os
-import subprocess
-import sys
 from kivy.app import App
-from kivy.modules import inspector
-from kivy.core.window import Window
-from kivy.properties import StringProperty, ListProperty, Clock
+from kivy.uix.screenmanager import Screen
+from kivy.properties import ListProperty
+from installer.database import User
+from installer.db_mixin import DBMixin
 
-
-class MainApp(App):
+class LoginScreen(DBMixin, Screen):
     existing_accounts = ListProperty()
-
-    def __init__(self, **kwargs):
-        super(MainApp, self).__init__(**kwargs)
-        inspector.create_inspector(Window, self)
-
-    def build(self):
-        self.get_users()
-        self.root.ids.choose_existing.values = self.existing_accounts # TODO: on startup, this should be assigned the names of the user saved in the database
-
-    def get_users(self):
-        pass# TODO: This should contact the database and gather all existing names and attach it to the existing_accounts list
+    def on_pre_enter(self, *args):
+        if 'choose_existing' not in self.ids:
+            return
+        names = [u.user_name for u in self.session.query(User).all()]
+        self.existing_accounts = names
+        self.ids['choose_existing'].values = names
+        self.ids['choose_existing'].text   = "Choose Existing Account"
+        self.ids['login_error'].text = ""
 
     def login(self):
-        # TODO: this needs to get either the user selected or create a new user based on the text input
-
-        new_name = self.root.ids.new_name.text
-        name = self.root.ids.choose_existing.text
-        if len(new_name) > 0:
-            name = f"{new_name}"
-            self.existing_accounts.append(name)
-            self.root.ids.choose_existing.values.append(name)
-            self.create_new_user() # TODO: this should contact the database and create a new account
-            app.root.current = "main_navigation"
-        elif len(new_name) == 0 and name == 'Choose Existing Account':
-            self.root.ids.login_error.text = "Please either choose an existing account or create a new account"
-        elif new_name in self.existing_accounts:
-            self.root.ids.login_error.text = f"Account {new_name} already exist!"
+        new_name = self.ids['new_name'].text.strip()
+        chosen   = self.ids['choose_existing'].text
+        if new_name:
+            if new_name in self.existing_accounts:
+                self.ids['login_error'].text = f"Account {new_name} already exists!"
+            else:
+                usr = User(user_name=new_name)
+                self.session.add(usr)
+                self.session.commit()
+                App.get_running_app().switch_user(new_name)
+                self.manager.current = "main_navigation"
+                self.manager.get_screen('main_navigation')\
+                    .ids['navigation_title'].text = new_name
+        elif chosen and chosen != "Choose Existing Account":
+            App.get_running_app().switch_user(chosen)
+            self.manager.current = "main_navigation"
+            self.manager.get_screen('main_navigation')\
+                .ids['navigation_title'].text = chosen
         else:
-            app.root.current = "main_navigation"
-            self.root.ids.navigation_title.text = name
+            self.ids['login_error'].text = "Please choose or create an account"
 
-    def create_new_user(self):
-        pass
+class AboutScreen(Screen):
+    pass
 
+class MainNavigationScreen(Screen):
     def select_portfolio(self):
-        # TODO: this should send the user to the portfolio app
-        python = sys.executable
-        root = os.path.abspath(os.path.join(os.getcwd(), '..'))
-        path = os.path.join(root, 'portfolio_app', 'portfolio_app.py')
-        subprocess.Popen([python, path])
-        Clock.schedule_once(lambda dt: App.get_running_app().stop(), 2)
-
-
+        self.manager.current = 'Home'
     def select_watchlist(self):
-        python = sys.executable
-        path = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', 'watchlist_app', 'watchlist_app.py'))
-        print(f"Launching Watchlist App from: {path}")
-        subprocess.Popen([python, path])
-
-
+        self.manager.current = 'MenuScreen'
     def switch_user(self):
-        self.root.ids.new_name.text = ""
-        self.root.current = "login"
-
+        self.manager.current = 'login'
     def select_help(self):
-        self.root.current = "about_screen"
-
-if __name__ == '__main__':
-    app = MainApp()
-    app.run()
+        self.manager.current = 'about_screen'

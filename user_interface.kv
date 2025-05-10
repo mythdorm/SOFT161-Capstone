@@ -1,0 +1,400 @@
+<Notice@Popup>
+    size_hint: 0.7, 0.2
+    title: "Notice"
+    Label:
+        text: "This screen is for deleting data\nbe aware of what you are deleting"
+        font_size: 18
+
+ScreenManager:
+    LoginScreen:
+    MainNavigationScreen:
+    AboutScreen:
+    PortfolioHomeScreen:
+    NewCryptoScreen:
+    NewPortfolioScreen:
+    PortfolioValueScreen:
+    EntryDeleteScreen:
+    CryptoDeleteScreen:
+    MenuScreen:
+    NewEntryScreen:
+    ViewWatchlistScreen:
+    RefreshPricesScreen:
+
+<LoginScreen>:
+    name: "login"
+    BoxLayout:
+        orientation: "vertical"
+        spacing: 10
+        padding: 20
+
+        Label:
+            text: "User Login"
+
+        Spinner:
+            id: choose_existing
+            text: "Choose Existing Account"
+
+        Label:
+            text: "Create New Account"
+
+        TextInput:
+            id: new_name
+            hint_text: "Username"
+            multiline: False
+
+        Label:
+            id: login_error
+            text: ""
+            color: 1, 0, 0, 1
+
+        Button:
+            text: "Continue"
+            size_hint_y: None
+            height: 50
+            on_press: root.login()
+
+<MainNavigationScreen>:
+    name: "main_navigation"
+    BoxLayout:
+        orientation: "vertical"
+        Label:
+            id: navigation_title
+            text: "Navigation"
+        Button:
+            text: "Portfolio"
+            on_press: root.select_portfolio()
+        Button:
+            text: "Watchlist"
+            on_press: root.select_watchlist()
+        Button:
+            text: "Switch User"
+            on_press: root.switch_user()
+        Button:
+            text: "About/Help"
+            on_press: root.select_help()
+
+<AboutScreen>:
+    name: "about_screen"
+    BoxLayout:
+        Label:
+            text: "About this app"
+        Button:
+            text: "Back"
+            on_press: root.manager.current = "main_navigation"
+
+<PortfolioHomeScreen>:
+    name: "Home"
+    BoxLayout:
+        orientation: "vertical"
+        padding: 20
+        Label:
+            text: "PORTFOLIO APP"
+            size_hint: (1.0, 0.5)
+            font_size: 35
+            bold: True
+            canvas.before:
+                Color:
+                    rgba: 0.45, 0.45, 0.45, 1
+                Rectangle:
+                    size: self.size
+                    pos: self.pos
+        BoxLayout:
+            orientation: "vertical"
+            padding: 20
+            Button:
+                text: "New Cryptocurrency"
+                font_size: 30
+                on_press: root.manager.current = "New Crypto"
+            Button:
+                text: "New Portfolio Entry"
+                font_size: 30
+                on_press: root.manager.current = "New portfolio"
+            Button:
+                text: "Check Portfolio Value"
+                font_size: 30
+                on_press: root.manager.current = 'portfolio value'
+            Button:
+                text: "Back to Main"
+                font_size: 20
+                size_hint_y: 0.3
+                on_press: root.select_main_app()
+
+<NewCryptoScreen>:
+    name: "New Crypto"
+    BoxLayout:
+        orientation: "vertical"
+        padding: 20
+        size_hint_y: 0.9
+        Label:
+            text: "New Cryptocurrency"
+            font_size: 30
+            height: 30
+            bold: True
+        BoxLayout:
+            orientation: "vertical"
+            Label:
+                text: "Crypto Name"
+                font_size: 25
+            TextInput:
+                id: name_input
+                font_size: 15
+                multiline: False
+                padding: 10
+            Label:
+                text: "Crypto Label"
+                font_size: 25
+            TextInput:
+                id: symbol_input
+                padding: 10
+                font_size: 15
+                multiline: False
+            Label:
+                text: "Crypto Price"
+                font_size: 25
+            Label:
+                id: price_spin
+                font_size: 20
+                italic: True
+                text: "Price is Obtained\nfrom coingecko."
+        BoxLayout:
+            padding: 20
+            BoxLayout:
+                orientation: "horizontal"
+                Button:
+                    text: "Back"
+                    on_press: root.manager.current = "Home"
+                Button:
+                    text: "ADD COIN"
+                    on_press: root.add_crypto()
+                Button:
+                    text: "REMOVE COIN"
+                    on_press: root.manager.current = "crypto_delete"
+
+<NewPortfolioScreen>:
+    name: "New portfolio"
+    BoxLayout:
+        orientation: "vertical"
+        padding: 20
+        Label:
+            text: "New Portfolio Entry"
+            font_size: 35
+        BoxLayout:
+            orientation: "vertical"
+            padding: 20
+            Label:
+                text: "Crypto Symbol"
+                font_size: 25
+            Spinner:
+                id: spinner_symbol
+                text: "Select Symbol"
+                values: root.symbol
+                font_size: 20
+                size_hint: 1, 0.6
+        BoxLayout:
+            orientation: "vertical"
+            padding: 20
+            Label:
+                text: "Quantity(Integer)"
+                font_size: 25
+            TextInput:
+                id: input_quantity
+                padding: 10
+                input_filter: "int"
+                font_size: 25
+                size_hint: 1, 0.6
+        BoxLayout:
+            orientation: "vertical"
+            Label:
+                text: "Date"
+                font_size: 25
+            BoxLayout:
+                orientation: "horizontal"
+                Spinner:
+                    id: spinner_day
+                    size_hint: 0.6, 0.6
+                    text: "Day"
+                    values: [str(i) for i in range(1, 32)]
+                Spinner:
+                    id: spinner_month
+                    size_hint: 0.6, 0.6
+                    text: "Month"
+                    values: [str(i) for i in range(1, 13)]
+                Spinner:
+                    id: spinner_year
+                    size_hint: 0.6, 0.6
+                    text: "Year"
+                    values: ["2020", "2021", "2022", "2023", "2024", "2025"]
+        BoxLayout:
+            orientation: "horizontal"
+            size_hint_y: None
+            height: 50
+            Button:
+                text: "Back"
+                size_hint: 0.6, 0.6
+                on_press: root.manager.current = "Home"
+            Button:
+                text: "CREATE ENTRY"
+                size_hint: 0.6, 0.6
+                on_press: root.add_portfolio_entry()
+
+<PortfolioValueScreen>:
+    name: "portfolio value"
+    BoxLayout:
+        orientation: "vertical"
+        padding: 20
+        Label:
+            text: "Portfolio Value"
+            font_size: 35
+        Label:
+            id: refresh_label
+            text: ""
+            font_size: 25
+        BoxLayout:
+            padding: 20
+            Button:
+                text: "Back"
+                on_press: root.manager.current = "Home"
+            Button:
+                text: "Delete Entry"
+                on_press: root.manager.current = "entry_delete"
+
+<EntryDeleteScreen>:
+    name: "entry_delete"
+    BoxLayout:
+        padding: 40
+        orientation: "vertical"
+        Label:
+            text: "Entries"
+            font_size: 35
+        Label:
+            id: entries_label
+            text: ""
+            font_size: 20
+        TextInput:
+            id: delete_input
+            hint_text: "Enter symbol"
+            font_size: 40
+            multiline: False
+        BoxLayout:
+            orientation: "horizontal"
+            size_hint_y: None
+            height: 50
+            spacing: 20
+            Button:
+                text: "Back"
+                on_press: root.manager.current = "portfolio value"
+            Button:
+                text: "Delete Entry"
+                on_press: root.delete_entry()
+
+<CryptoDeleteScreen>:
+    name: "crypto_delete"
+    BoxLayout:
+        padding: 40
+        orientation: "vertical"
+        Label:
+            text: "Coins"
+            font_size: 35
+        Label:
+            id: crypto_list_label
+            text: ""
+            font_size: 20
+        TextInput:
+            id: crypto_input_delete
+            hint_text: "Enter symbol"
+            font_size: 40
+            multiline: False
+        BoxLayout:
+            orientation: "horizontal"
+            size_hint_y: None
+            height: 50
+            spacing: 20
+            Button:
+                text: "Back"
+                on_press: root.manager.current = "New Crypto"
+            Button:
+                text: "Delete Entry"
+                on_press: root.remove_crypto()
+
+<MenuScreen>:
+    name: "MenuScreen"
+    BoxLayout:
+        orientation: "vertical"
+        padding: 20
+        spacing: 10
+        Label:
+            text: "Crypto Watchlist"
+            font_size: "24sp"
+        Label:
+            id: summary_label
+            text: "Loading summary..."
+        Button:
+            text: "New Watchlist Entry"
+            on_press: root.manager.current = "NewEntryScreen"
+        Button:
+            text: "View Watchlist"
+            on_press: root.manager.current = "ViewWatchlistScreen"
+        Button:
+            text: "Refresh Prices"
+            on_press: root.manager.current = "RefreshPricesScreen"
+        Button:
+            text: "Back to Main"
+            on_press: root.select_main_app()
+
+<NewEntryScreen>:
+    name: "NewEntryScreen"
+    BoxLayout:
+        orientation: "vertical"
+        spacing: 10
+        padding: 20
+        TextInput:
+            id: name_input
+            hint_text: "Cryptocurrency Name"
+        TextInput:
+            id: symbol_input
+            hint_text: "Symbol (e.g. BTC)"
+        TextInput:
+            id: target_input
+            hint_text: "Target Price (optional)"
+            input_filter: "float"
+        Label:
+            id: feedback_label
+            text: ""
+            color: 1, 0, 0, 1
+        Button:
+            text: "Add"
+            on_press: root.add_coin()
+        Button:
+            text: "Back"
+            on_press: root.manager.current = "MenuScreen"
+
+<ViewWatchlistScreen>:
+    name: "ViewWatchlistScreen"
+    BoxLayout:
+        orientation: "vertical"
+        ScrollView:
+            do_scroll_x: False
+            do_scroll_y: True
+            BoxLayout:
+                id: watchlist_layout
+                orientation: "vertical"
+                size_hint_y: None
+                height: self.minimum_height
+        Button:
+            text: "Back"
+            on_press: root.manager.current = "MenuScreen"
+
+<RefreshPricesScreen>:
+    name: "RefreshPricesScreen"
+    BoxLayout:
+        orientation: "vertical"
+        Label:
+            id: refresh_feedback
+            text: ""
+            color: 0, 0.5, 0, 1
+        Button:
+            text: "Refresh Now"
+            on_press: root.refresh_prices()
+        Button:
+            text: "Back"
+            on_press: root.manager.current = "MenuScreen"
