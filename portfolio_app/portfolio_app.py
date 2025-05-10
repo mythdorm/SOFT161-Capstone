@@ -36,6 +36,12 @@ class NewCryptoScreen(DBMixin, Screen):
         self.symbol = [l.crypto.symbol for l in links]
         self.user_crypto_entry = "  ".join(self.symbol)
 
+    @staticmethod
+    def _add_crypto(session, name, symbol, current_value):
+        crypto = CryptoCurrencies(name=name, symbol=symbol, current_price=current_value)
+        session.add(crypto)
+        session.commit()
+
     def add_crypto(self):
         self._name_in   = self.ids.name_input.text.strip()
         self._symbol_in = self.ids.symbol_input.text.strip().upper()
